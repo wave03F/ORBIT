@@ -182,6 +182,7 @@ secret mechanism rather than a file on disk.
 | `LOG_LEVEL`                           | optional              | `info`                                   | `fatal`…`trace`                                         | `info` or `warn`                            |
 | `SWAGGER_ENABLED`                     | optional              | `true` in development, `false` otherwise | `true` \| `false`                                       | keep `false`                                |
 | `DATABASE_URL`                        | **required**          | —                                        | `postgresql://` URL                                     | managed secret                              |
+| `DIRECT_URL`                          | optional              | —                                        | `postgresql://` URL                                     | set only behind a transaction-mode pooler   |
 | `JWT_ACCESS_SECRET`                   | **required**          | —                                        | ≥32 characters                                          | unique random secret                        |
 | `JWT_REFRESH_SECRET`                  | **required**          | —                                        | ≥32 characters, different from the access secret        | unique random secret                        |
 | `JWT_ACCESS_TTL_SECONDS`              | optional              | `900`                                    | seconds, 60–3600                                        | short lifetime                              |
@@ -667,6 +668,64 @@ The `ollama` service joins the project network, and nothing depends on it, so
 `api` startup, liveness, readiness, and restart ordering are unchanged. Without
 the profile, `api` and `postgres` start with `OLLAMA_ENABLED=false` and provide
 every non-AI capability.
+
+### Managed PostgreSQL behind a connection pooler
+
+Some managed providers (Supabase among them) put a **transaction-mode** pooler
+in front of PostgreSQL. The application works fine through it — every advisory
+lock it takes is `pg_advisory_xact_lock` inside a transaction, which a
+transaction-mode pooler can hold. `prisma migrate deploy` does **not**: it takes
+a _session-level_ advisory lock, so it hangs or fails against that pooler.
+
+Set `DIRECT_URL` to a direct or **session-mode** endpoint. The container entry
+point then runs migrations against `DIRECT_URL` while the application keeps
+using `DATABASE_URL` for its pooled runtime traffic. Leave `DIRECT_URL` empty
+for a plain PostgreSQL instance or the Compose stack.
+
+To run a migration by hand against such a provider:
+
+```bash
+DATABASE_URL="$DIRECT_URL" pnpm prisma:migrate:deploy
+```
+
+### Deploying to Render with Supabase (free tiers)
+
+`render.yaml` at the repository root is a ready Blueprint. Fill the `sync: false`
+values in the Render dashboard.
+
+Connection strings, from the Supabase dashboard:
+
+| Purpose                   | Supabase endpoint                         | Port |
+| ------------------------- | ----------------------------------------- | ---- |
+| `DATABASE_URL` (runtime)  | Transaction pooler, add `?pgbouncer=true` | 6543 |
+| `DIRECT_URL` (migrations) | **Session** pooler                        | 5432 |
+
+Do not use Supabase's _direct_ connection from Render: that endpoint is
+IPv6-only on the free plan and Render egresses over IPv4, so it is unreachable.
+`?pgbouncer=true` tells Prisma to stop using prepared statements, which a
+transaction-mode pooler cannot reuse between checkouts.
+
+Set `TRUST_PROXY=true`. Render terminates TLS and forwards the original
+protocol; without this, the production HTTPS requirement rejects every
+credentialed request.
+
+Free-tier consequences worth planning around:
+
+- **Spin-down.** The service sleeps after 15 minutes without inbound traffic and
+  takes about a minute to wake. Migrations re-run on each wake and are a no-op
+  once applied.
+- **0.1 CPU.** Password hashing is fixed at bcrypt cost 12 by the specification
+  and cannot be lowered, so registration and login are markedly slower here than
+  on a dedicated CPU.
+- **Supabase pausing.** A free project pauses after 7 days without database
+  activity. Schedule a periodic request to `/api/v1/health/ready`, which makes a
+  real database round trip. `/api/v1/health` does not touch the database and
+  will not keep the project awake.
+- **PostgreSQL version.** This project targets PostgreSQL 16. Supabase
+  provisions its own version; check it in the dashboard and treat any difference
+  as a deviation to record. The committed migrations use `pgcrypto`, enums,
+  partial unique indexes, and constraint triggers, all of which work on 15
+  through 17.
 
 ### Production startup
 

@@ -29,7 +29,14 @@ describe('Feature: orbit-backend, Property 29: Migration and seed reconciliation
   });
 
   async function runSeed(): Promise<void> {
-    await prisma.$transaction((tx) => reconcileSeed(tx, config, hash));
+    // The reconciliation issues many statements in one interactive
+    // transaction. Prisma's 5 s default is enough against a local database but
+    // not against a remote one, where per-statement latency dominates and the
+    // transaction is closed mid-run ("Transaction not found").
+    await prisma.$transaction((tx) => reconcileSeed(tx, config, hash), {
+      maxWait: 15_000,
+      timeout: 120_000,
+    });
   }
 
   async function canonicalState(): Promise<string> {

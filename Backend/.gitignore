@@ -28,3 +28,6 @@ Thumbs.db
 
 # misc
 *.tsbuildinfo
+
+# local seed verification snapshot
+.seed-snapshot.json

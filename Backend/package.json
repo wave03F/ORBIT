@@ -1,7 +1,7 @@
 {
   "name": "orbit-backend",
   "version": "1.0.0",
-  "description": "ORBIT backend — a strict TypeScript NestJS modular monolith for authenticated shipment tracking.",
+  "description": "ORBIT backend â€” a strict TypeScript NestJS modular monolith for authenticated shipment tracking.",
   "author": "ORBIT",
   "private": true,
   "license": "UNLICENSED",
@@ -27,6 +27,8 @@
     "prisma:migrate:dev": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:seed": "ts-node prisma/seed.ts",
+    "db:setup": "node scripts/setup-db-env.mjs",
+    "db:setup:migrate": "node scripts/setup-db-env.mjs --migrate",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },

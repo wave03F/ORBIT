@@ -1,0 +1,89 @@
+# Render Blueprint for the ORBIT backend.
+#
+# Pairs a free Render web service with an external PostgreSQL instance
+# (Supabase free tier). No Render PostgreSQL instance is declared on purpose:
+# Render's free database expires after 30 days, while an external managed
+# instance does not.
+#
+# Secrets are NOT stored here. Every value marked `sync: false` must be set in
+# the Render dashboard (or as an environment group) after the first deploy.
+#
+# Free-tier behaviour to expect:
+#   * The service spins down after 15 minutes without inbound traffic and takes
+#     roughly a minute to wake. The entry point re-runs `prisma migrate deploy`
+#     on each wake, which is a no-op once migrations are applied.
+#   * 512 MB RAM and 0.1 CPU. Password hashing is fixed at bcrypt cost 12 by
+#     the specification, so registration and login are noticeably slower here
+#     than on a dedicated CPU.
+#   * A Supabase free project pauses after 7 days without database activity.
+#     Schedule a periodic request to `/api/v1/health/ready`, which performs a
+#     real database round trip; `/api/v1/health` does not touch the database
+#     and will not keep the project awake.
+
+services:
+  - type: web
+    name: orbit-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Backend/Dockerfile
+    dockerContext: ./Backend
+    # Readiness verifies database connectivity, so Render marks the service
+    # live only after migrations have completed and the pool is usable.
+    healthCheckPath: /api/v1/health/ready
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # Render terminates TLS and forwards the original protocol. Without this
+      # the production HTTPS requirement rejects every credentialed request,
+      # and per-client-IP rate limits would key on Render's proxy address.
+      - key: TRUST_PROXY
+        value: 'true'
+
+      # Runtime traffic: Supabase transaction-mode pooler (port 6543).
+      # Append `?pgbouncer=true` so Prisma disables prepared statements, which
+      # a transaction-mode pooler cannot reuse across checkouts.
+      # Example:
+      #   postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true
+      - key: DATABASE_URL
+        sync: false
+
+      # Migrations only: Supabase SESSION-mode pooler (port 5432 on the pooler
+      # host). `prisma migrate deploy` takes a session-level advisory lock that
+      # a transaction-mode pooler cannot hold, and Supabase's direct endpoint is
+      # IPv6-only while Render egresses over IPv4 — so the session pooler is the
+      # only endpoint that works for migrations from Render's free tier.
+      # Example:
+      #   postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
+      - key: DIRECT_URL
+        sync: false
+
+      # Generate once per environment, at least 32 characters, and distinct.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+
+      # Exact browser origins of the frontend, comma separated. No wildcard.
+      - key: CORS_ORIGINS
+        sync: false
+
+      # Base of the public tracking URL encoded into shipment QR codes.
+      # Set to this service's public URL, with no trailing slash.
+      - key: PUBLIC_TRACKING_BASE_URL
+        sync: false
+
+      # Useful while integrating a frontend against staging. Turn off for a
+      # production-facing deployment.
+      - key: SWAGGER_ENABLED
+        value: 'true'
+
+      - key: LOG_LEVEL
+        value: info
+
+      # The optional AI feature stays off: no model host, no provider key, and
+      # every non-AI capability is unaffected.
+      - key: OLLAMA_ENABLED
+        value: 'false'
