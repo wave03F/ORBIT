@@ -13,6 +13,46 @@
 # in-flight request bound (Requirements 15.2.13, 15.2.21).
 set -eu
 
+# Report a malformed connection URL by shape rather than by content, so a
+# diagnostic never echoes any part of a credential. Prisma's own message for
+# this case names only the schema line, which does not say which variable is
+# wrong or why.
+describe_url_problem() {
+  case "$1" in
+    [A-Za-z_]*=*://*)
+      echo 'the value still includes the variable name; paste only what follows the "=" sign' ;;
+    '"'*|"'"*)
+      echo 'the value is wrapped in quotes; remove them' ;;
+    *://*)
+      echo 'the scheme is not postgresql:// or postgres://' ;;
+    '')
+      echo 'the value is empty' ;;
+    *)
+      echo 'the value does not look like a connection URL' ;;
+  esac
+}
+
+# Trim surrounding whitespace and any carriage return, which a value pasted
+# from a Windows editor can carry invisibly.
+clean_url() {
+  printf '%s' "$1" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
+}
+
+require_pg_url() {
+  name="$1"
+  cleaned=$(clean_url "$2")
+  case "${cleaned}" in
+    postgresql://*|postgres://*)
+      printf '%s' "${cleaned}"
+      return 0
+      ;;
+  esac
+  echo "orbit: ${name} is not a PostgreSQL connection URL." >&2
+  echo "orbit: $(describe_url_problem "${cleaned}")." >&2
+  echo "orbit: expected it to start with postgresql:// or postgres://" >&2
+  return 1
+}
+
 # `DIRECT_URL` is optional and exists for managed providers that put a
 # transaction-mode connection pooler in front of PostgreSQL. A transaction-mode
 # pooler cannot hold the session-level advisory lock that `prisma migrate
@@ -23,19 +63,20 @@ set -eu
 # The override is scoped to the migration command only; the exported
 # DATABASE_URL the application reads is never modified.
 if [ -n "${DIRECT_URL:-}" ]; then
-  echo "orbit: applying deployment migrations over DIRECT_URL"
-  migrate_status=0
-  DATABASE_URL="${DIRECT_URL}" pnpm prisma:migrate:deploy || migrate_status=$?
+  migration_url=$(require_pg_url DIRECT_URL "${DIRECT_URL}") || exit 1
+  echo 'orbit: applying deployment migrations over DIRECT_URL'
 else
-  echo "orbit: applying deployment migrations"
-  migrate_status=0
-  pnpm prisma:migrate:deploy || migrate_status=$?
+  migration_url=$(require_pg_url DATABASE_URL "${DATABASE_URL:-}") || exit 1
+  echo 'orbit: applying deployment migrations'
 fi
 
+migrate_status=0
+DATABASE_URL="${migration_url}" pnpm prisma:migrate:deploy || migrate_status=$?
+
 if [ "${migrate_status}" -ne 0 ]; then
-  echo "orbit: migration failed; refusing to start the application" >&2
+  echo 'orbit: migration failed; refusing to start the application' >&2
   exit 1
 fi
 
-echo "orbit: migrations applied; starting the application"
+echo 'orbit: migrations applied; starting the application'
 exec node dist/src/main.js
