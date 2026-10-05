@@ -1,0 +1,9 @@
+PASS test/integration/seed-convergence.property.integration.spec.ts (42.292 s)
+PASS test/integration/auth-flow.integration.spec.ts (23.965 s)
+PASS test/integration/seed.integration.spec.ts (9.423 s)
+PASS test/integration/schema.integration.spec.ts
+
+Test Suites: 4 passed, 4 total
+Tests:       23 passed, 23 total
+Snapshots:   0 total
+Time:        78.771 s

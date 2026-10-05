@@ -1,0 +1,10 @@
+PASS test/e2e/assignment-location.e2e-spec.ts (29.586 s)
+PASS test/e2e/events-notifications.e2e-spec.ts (12.42 s)
+PASS test/e2e/shipments.e2e-spec.ts (12.053 s)
+PASS test/e2e/profiles.e2e-spec.ts (9.848 s)
+PASS test/e2e/auth.e2e-spec.ts (9.265 s)
+
+Test Suites: 5 passed, 5 total
+Tests:       77 passed, 77 total
+Snapshots:   0 total
+Time:        73.581 s, estimated 109 s

@@ -1,0 +1,116 @@
+# ORBIT backend Compose stack.
+#
+# The default stack is exactly `api` and `postgres` on one project-scoped
+# network with one named PostgreSQL volume. No credential value is committed:
+# every secret is read from the runtime environment (see .env.example).
+# The optional `ollama` profile adds a local model host without making `api`
+# startup, liveness, readiness, or restart ordering depend on it.
+
+name: orbit
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # The connection string is assembled at run time from the same Compose
+    # values the database uses, so it never enters an image layer
+    # (Requirement 15.2.8).
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-3000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB is required}?schema=public
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
+      JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:-900}
+      JWT_REFRESH_TTL_SECONDS: ${JWT_REFRESH_TTL_SECONDS:-604800}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS is required}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      PUBLIC_TRACKING_BASE_URL: ${PUBLIC_TRACKING_BASE_URL:?PUBLIC_TRACKING_BASE_URL is required}
+      PUBLIC_APPROXIMATE_LOCATION_ENABLED: ${PUBLIC_APPROXIMATE_LOCATION_ENABLED:-false}
+      PUBLIC_LOCATION_DELAY_MINUTES: ${PUBLIC_LOCATION_DELAY_MINUTES:-15}
+      PUBLIC_LOCATION_DECIMAL_PLACES: ${PUBLIC_LOCATION_DECIMAL_PLACES:-2}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # AI stays off by default, so the default stack needs no model host
+      # (Requirement 15.2.20).
+      OLLAMA_ENABLED: ${OLLAMA_ENABLED:-false}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-5000}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    ports:
+      - '${PORT:-3000}:${PORT:-3000}'
+    # Migrations run only after PostgreSQL reports healthy (15.2.11).
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - orbit
+    restart: unless-stopped
+    # Readiness classifies the container; the image declares the same probe so
+    # the behaviour survives a plain `docker run` (Requirement 15.2.15).
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "const p=process.env.PORT||3000;require('http').get({host:'127.0.0.1',port:p,path:'/api/v1/health/ready',timeout:2500},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1)).on('timeout',()=>process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    # The application handles SIGTERM itself and bounds in-flight requests to
+    # 30 seconds, so Compose waits long enough for a clean drain (15.2.21).
+    stop_signal: SIGTERM
+    stop_grace_period: 40s
+
+  postgres:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    ports:
+      # Bound to loopback only so the development database is not published on
+      # every host interface (Requirement 15.2.9).
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - orbit-postgres-data:/var/lib/postgresql/data
+    networks:
+      - orbit
+    restart: unless-stopped
+    # Verifies acceptance for the configured database and user. The password is
+    # never part of the command line (Requirement 15.2.10).
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -h 127.0.0.1 -q
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  ollama:
+    # Optional: `docker compose --profile ollama up`. No other service depends
+    # on this one, so `api` start-up ordering is unchanged (15.2.19).
+    profiles:
+      - ollama
+    image: ollama/ollama:0.5.4
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes:
+      - orbit-ollama-data:/root/.ollama
+    networks:
+      - orbit
+    restart: unless-stopped
+
+networks:
+  orbit:
+    driver: bridge
+
+volumes:
+  orbit-postgres-data:
+  orbit-ollama-data:

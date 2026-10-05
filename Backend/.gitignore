@@ -1,0 +1,30 @@
+# dependencies
+node_modules
+
+# compiled output
+dist
+build
+
+# test / coverage
+coverage
+*.lcov
+
+# logs
+logs
+*.log
+npm-debug.log*
+
+# local env
+.env
+.env.local
+.env.*.local
+
+# editor / OS
+.idea
+.vscode
+*.swp
+.DS_Store
+Thumbs.db
+
+# misc
+*.tsbuildinfo
