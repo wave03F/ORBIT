@@ -106,6 +106,9 @@ export function renderEnvFile({ migrationUrl, runtimeUrl }) {
       '# Paste this value into the Render environment variable DATABASE_URL, and',
       '# the value above into DIRECT_URL. The container runs migrations over',
       '# DIRECT_URL and serves traffic over the pooled DATABASE_URL.',
+      '#',
+      '# Copy only what follows the "=" sign. Pasting a whole line makes the',
+      '# value start with the variable name, which is not a valid URL.',
       `RENDER_DATABASE_URL=${runtimeUrl}`,
     ].join('\n') + '\n'
   );
