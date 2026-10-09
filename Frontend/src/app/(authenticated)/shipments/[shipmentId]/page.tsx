@@ -23,6 +23,7 @@ import {
 import { LocationSharingControl } from "@/components/shipments/location-sharing-control";
 import { AdminShipmentControls } from "@/components/shipments/admin-shipment-controls";
 import { AiSummaryControl } from "@/components/shipments/ai-summary-control";
+import { CopyButton } from "@/components/feedback/copy-button";
 import { useTrackingSubscription } from "@/lib/socket/tracking-provider";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
@@ -30,6 +31,7 @@ import { shipmentKeys } from "@/lib/api/query-keys";
 import { LocationMap } from "@/components/shipments/location-map";
 import type { ExactLocationView } from "@/lib/validation/location.schema";
 import { isApiError } from "@/lib/errors/api-error";
+import { toastSuccess, toastError } from "@/lib/toast";
 import { formatDateTime } from "@/lib/format/shipment-format";
 import { Button } from "@/components/ui/button";
 import {
@@ -115,7 +117,13 @@ function Body({
   const submit = (payload: TransitionPayload) => {
     setConflict(false);
     setActionError(null);
-    transition.mutate(payload, { onError: (e) => setActionError(e) });
+    transition.mutate(payload, {
+      onSuccess: () => toastSuccess("Status updated."),
+      onError: (e) => {
+        setActionError(e);
+        toastError(e);
+      },
+    });
   };
 
   const courierMe = useCourierMe(role === "COURIER");
@@ -144,6 +152,26 @@ function Body({
             {shipment.trackingNumber}
           </h1>
           <StatusBadge status={shipment.status} />
+          <div className="flex flex-wrap gap-2 pt-1">
+            <CopyButton
+              value={shipment.trackingNumber}
+              label="Copy number"
+              copiedLabel="Copied"
+              toastMessage="Tracking number copied."
+              className="text-muted-foreground hover:bg-muted"
+            />
+            <CopyButton
+              value={
+                typeof window !== "undefined"
+                  ? `${window.location.origin}/track/${shipment.trackingNumber}`
+                  : `/track/${shipment.trackingNumber}`
+              }
+              label="Share tracking link"
+              copiedLabel="Link copied"
+              toastMessage="Public tracking link copied."
+              className="text-muted-foreground hover:bg-muted"
+            />
+          </div>
         </div>
         {canEdit ? (
           <Button asChild variant="outline">

@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
 import { courierKeys } from "@/lib/api/query-keys";
 import { useCourierMe, type CourierView } from "@/hooks/queries/use-courier";
+import { toastSuccess, toastError } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -44,8 +45,14 @@ function Body({ courier }: { courier: CourierView }) {
       }),
     onSuccess: (updated) => {
       queryClient.setQueryData(courierKeys.me(), updated);
+      toastSuccess(
+        updated.isAvailable ? "You're now available." : "You're now offline.",
+      );
     },
-    onError: (e) => setError(e),
+    onError: (e) => {
+      setError(e);
+      toastError(e);
+    },
   });
 
   return (

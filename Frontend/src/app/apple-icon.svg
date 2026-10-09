@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <defs>
+    <radialGradient id="planet" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#5c6bc0"/>
+      <stop offset="1" stop-color="#1e2a5e"/>
+    </radialGradient>
+  </defs>
+  <!-- iOS masks to a rounded square; a solid light fill avoids a black plate -->
+  <rect width="180" height="180" fill="#f4f2ec"/>
+  <circle cx="106" cy="74" r="60" fill="url(#planet)"/>
+  <circle cx="58" cy="134" r="33" fill="#3949ab"/>
+  <circle cx="76" cy="48" r="16.5" fill="#f5a623"/>
+</svg>

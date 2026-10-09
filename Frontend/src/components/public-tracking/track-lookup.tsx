@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -20,15 +19,19 @@ export function TrackLookup() {
     <div className="space-y-6">
       <Link
         href="/"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+        className="text-sm text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-300"
       >
         ← Orbit Delivery
       </Link>
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Track a shipment
+        <p className="text-[10px] font-medium uppercase tracking-[0.33em] text-indigo-400">
+          Good things, on their way
+        </p>
+        <h1 className="text-4xl font-medium tracking-tight text-indigo-950 dark:text-slate-50">
+          Track a{" "}
+          <em className="font-serif not-italic text-brand">shipment</em>
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-slate-500 dark:text-slate-400">
           Enter your tracking number to see its status in real time. No account
           needed.
         </p>
@@ -51,7 +54,12 @@ export function TrackLookup() {
             autoFocus
           />
         </div>
-        <Button type="submit">Track</Button>
+        <button
+          type="submit"
+          className="inline-flex min-h-10 items-center justify-center rounded-full bg-brand px-7 text-sm font-medium text-indigo-950 transition-colors hover:bg-brand-hover"
+        >
+          Track
+        </button>
       </form>
     </div>
   );

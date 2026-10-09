@@ -4,9 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiOrigin } from "@/lib/config/runtime";
 import type { PublicTrackingView } from "@/lib/public-tracking/types";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { OrbitProgress } from "@/components/public-tracking/orbit-progress";
+import { CopyButton } from "@/components/feedback/copy-button";
+import {
+  stepIndexForStatus,
+  specialStateForStatus,
+  statusHeadline,
+  formatFriendlyDate,
+} from "@/lib/public-tracking/progress";
+import { Package, MapPin, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
+import { cn } from "cn";
 
 const POLL_MS = 30_000;
 
@@ -60,7 +69,15 @@ export function PublicTrackingPanel({
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Track a shipment</h1>
+      <div className="space-y-1">
+        <p className="text-[10px] font-medium uppercase tracking-[0.33em] text-indigo-400">
+          Good things, on their way
+        </p>
+        <h1 className="text-3xl font-medium tracking-tight text-indigo-950 dark:text-slate-50">
+          Track a{" "}
+          <em className="font-serif not-italic text-brand">shipment</em>
+        </h1>
+      </div>
 
       <form
         onSubmit={(e) => {
@@ -79,7 +96,12 @@ export function PublicTrackingPanel({
             placeholder="ORB-XXXXXXXXXXXX"
           />
         </div>
-        <Button type="submit">Track</Button>
+        <button
+          type="submit"
+          className="inline-flex min-h-10 items-center justify-center rounded-full bg-brand px-7 text-sm font-medium text-indigo-950 transition-colors hover:bg-brand-hover"
+        >
+          Track
+        </button>
       </form>
 
       {view ? <TrackingDetails view={view} /> : <NotFound />}
@@ -98,68 +120,157 @@ function NotFound() {
 }
 
 function TrackingDetails({ view }: { view: PublicTrackingView }) {
-  const fmt = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleString() : "—";
+  const special = specialStateForStatus(view.status);
+  const inStepFlow = stepIndexForStatus(view.status) >= 0;
+  const delivered = view.status === "DELIVERED";
+  const shareUrl =
+    typeof window !== "undefined"
+      ? window.location.href
+      : `/track/${view.trackingNumber}`;
+
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border p-4">
-        <p className="text-sm text-muted-foreground">{view.trackingNumber}</p>
-        <p className="text-lg font-semibold">
-          {view.status.replace(/_/g, " ")}
-        </p>
-        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">Service</dt>
-          <dd>{view.serviceLevel.replace(/_/g, " ")}</dd>
-          <dt className="text-muted-foreground">From</dt>
-          <dd>
-            {view.origin.city}, {view.origin.countryCode}
-          </dd>
-          <dt className="text-muted-foreground">To</dt>
-          <dd>
-            {view.destination.city}, {view.destination.countryCode}
-          </dd>
-          <dt className="text-muted-foreground">Estimated delivery</dt>
-          <dd>{fmt(view.estimatedDeliveryAt)}</dd>
-          <dt className="text-muted-foreground">Delivered</dt>
-          <dd>{fmt(view.deliveredAt)}</dd>
-          <dt className="text-muted-foreground">Last updated</dt>
-          <dd>{fmt(view.lastUpdatedAt)}</dd>
-        </dl>
+      {/* Status banner */}
+      <div
+        className={cnBanner(special, delivered)}
+      >
+        <div className="flex items-center gap-3">
+          {special ? (
+            <AlertTriangle className="size-6 shrink-0" aria-hidden />
+          ) : delivered ? (
+            <CheckCircle2 className="size-6 shrink-0" aria-hidden />
+          ) : (
+            <Package className="size-6 shrink-0" aria-hidden />
+          )}
+          <div>
+            <p className="text-xs uppercase tracking-wider opacity-70">
+              {view.trackingNumber}
+            </p>
+            <p className="text-lg font-semibold">
+              {statusHeadline(view.status)}
+            </p>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <CopyButton
+            value={view.trackingNumber}
+            label="Copy number"
+            copiedLabel="Copied"
+            toastMessage="Tracking number copied."
+            className="border-white/40 text-white hover:bg-white/10"
+          />
+          <CopyButton
+            value={shareUrl}
+            label="Copy link"
+            copiedLabel="Link copied"
+            toastMessage="Tracking link copied."
+            className="border-white/40 text-white hover:bg-white/10"
+          />
+        </div>
+        {!special && !delivered && view.estimatedDeliveryAt ? (
+          <p className="mt-2 text-sm opacity-80">
+            Estimated delivery · {formatFriendlyDate(view.estimatedDeliveryAt)}
+          </p>
+        ) : null}
+        {delivered && view.deliveredAt ? (
+          <p className="mt-2 text-sm opacity-80">
+            Delivered · {formatFriendlyDate(view.deliveredAt)}
+          </p>
+        ) : null}
       </div>
 
-      <div className="rounded-lg border p-4">
-        <h2 className="mb-3 text-sm font-medium">Timeline</h2>
+      {/* Orbit progress */}
+      {inStepFlow ? (
+        <div className="rounded-xl border bg-white/60 p-5 ring-1 ring-foreground/10 dark:bg-slate-900/40">
+          <OrbitProgress
+            status={view.status}
+            originLabel={view.origin.city}
+            destinationLabel={view.destination.city}
+          />
+        </div>
+      ) : null}
+
+      {/* Route summary */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border bg-white/60 p-4 ring-1 ring-foreground/10 dark:bg-slate-900/40">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <MapPin className="size-3.5" aria-hidden /> From
+          </p>
+          <p className="mt-0.5 font-medium">
+            {view.origin.city}, {view.origin.countryCode}
+          </p>
+        </div>
+        <div className="rounded-xl border bg-white/60 p-4 ring-1 ring-foreground/10 dark:bg-slate-900/40">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <MapPin className="size-3.5" aria-hidden /> To
+          </p>
+          <p className="mt-0.5 font-medium">
+            {view.destination.city}, {view.destination.countryCode}
+          </p>
+        </div>
+      </div>
+
+      {/* Timeline */}
+      <div className="rounded-xl border bg-white/60 p-5 ring-1 ring-foreground/10 dark:bg-slate-900/40">
+        <h2 className="mb-4 flex items-center gap-1.5 text-sm font-medium">
+          <Clock className="size-4" aria-hidden /> Timeline
+        </h2>
         {view.events.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No public events yet.</p>
+          <p className="text-sm text-muted-foreground">No updates yet.</p>
         ) : (
-          <ol className="space-y-3">
-            {view.events.map((e, i) => (
-              <li key={i} className="flex gap-3">
-                <div
-                  aria-hidden
-                  className="mt-1 size-2 shrink-0 rounded-full bg-primary"
-                />
-                <div>
-                  <p className="text-sm font-medium">
-                    {e.toStatus ? e.toStatus.replace(/_/g, " ") : e.type}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {e.description}
-                  </p>
-                  {e.locationText ? (
+          <ol className="relative space-y-5 before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-slate-200 dark:before:bg-slate-700">
+            {view.events
+              .slice()
+              .reverse()
+              .map((e, i) => (
+                <li key={i} className="relative flex gap-4">
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "relative z-10 mt-0.5 size-3.5 shrink-0 rounded-full border-2",
+                      i === 0
+                        ? "border-brand bg-brand"
+                        : "border-indigo-400 bg-white dark:bg-slate-900",
+                    )}
+                  />
+                  <div className="flex flex-1 flex-wrap items-start justify-between gap-x-4 gap-y-0.5">
+                    <div>
+                      <p
+                        className={cn(
+                          "text-sm font-medium",
+                          i === 0
+                            ? "text-indigo-950 dark:text-slate-50"
+                            : "text-foreground",
+                        )}
+                      >
+                        {e.toStatus ? statusHeadline(e.toStatus) : e.description}
+                      </p>
+                      {e.locationText ? (
+                        <p className="text-xs text-muted-foreground">
+                          {e.locationText}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          {e.description}
+                        </p>
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      {e.locationText}
+                      {formatFriendlyDate(e.occurredAt)}
                     </p>
-                  ) : null}
-                  <p className="text-xs text-muted-foreground">
-                    {fmt(e.occurredAt)}
-                  </p>
-                </div>
-              </li>
-            ))}
+                  </div>
+                </li>
+              ))}
           </ol>
         )}
       </div>
     </div>
   );
+}
+
+function cnBanner(special: string | null, delivered: boolean): string {
+  const base = "rounded-2xl p-5 text-white shadow-sm";
+  if (special) return `${base} bg-gradient-to-br from-rose-500 to-rose-700`;
+  if (delivered) return `${base} bg-gradient-to-br from-emerald-500 to-emerald-700`;
+  return `${base} bg-gradient-to-br from-indigo-500 to-indigo-800`;
 }

@@ -13,6 +13,7 @@ import {
   type ShipmentCreateRequest,
 } from "@/lib/validation/shipment.schema";
 import { isApiError } from "@/lib/errors/api-error";
+import { toastSuccess, toastError } from "@/lib/toast";
 import type { ShipmentDetailView } from "@/lib/shipments/types";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -40,9 +41,11 @@ export default function NewShipmentPage() {
         body: values,
       });
       queryClient.invalidateQueries({ queryKey: shipmentKeys.all });
+      toastSuccess("Shipment created.");
       router.replace(`/shipments/${created.id}`);
     } catch (error) {
       setServerError(error);
+      toastError(error);
       // Equivalent pickup/delivery address is a 400 the backend surfaces as
       // VALIDATION_ERROR; show it inline (Requirement 5.5).
       if (

@@ -9,6 +9,9 @@ import { OrbitLogo } from "@/components/brand/orbit-logo";
 import { navItemsForRole } from "@/components/shell/nav-items";
 import { useUnreadCount } from "@/hooks/queries/use-notifications";
 import { useConnectivity } from "@/lib/socket/tracking-provider";
+import { ThemeToggle } from "@/components/providers/theme-toggle";
+import { LanguageToggle } from "@/components/providers/language-toggle";
+import { useT } from "@/components/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,6 +23,22 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "cn";
 
+/** Maps a nav href to its i18n key so labels localize with the UI. */
+const NAV_I18N: Record<string, Parameters<ReturnType<typeof useT>>[0]> = {
+  "/dashboard": "nav.dashboard",
+  "/shipments": "nav.shipments",
+  "/assignments": "nav.assignments",
+  "/scan": "nav.scan",
+  "/profile": "nav.profile",
+  "/users": "nav.users",
+  "/customers": "nav.customers",
+  "/couriers": "nav.couriers",
+  "/analytics": "nav.analytics",
+  "/audit-logs": "nav.auditLogs",
+  "/notifications": "nav.notifications",
+  "/account": "nav.account",
+};
+
 /**
  * Authenticated application shell (design.md §4, Requirement 1.8–1.10). A
  * header with role-appropriate navigation on ≥768px, a collapsible drawer
@@ -29,7 +48,8 @@ import { cn } from "cn";
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { role, logout, logoutEverywhere } = useAuth();
+  const { role, logout } = useAuth();
+  const t = useT();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const unread = useUnreadCount();
   const connectivity = useConnectivity();
@@ -43,10 +63,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const handleSignOut = async () => {
     await logout();
-    router.replace("/login");
-  };
-  const handleSignOutEverywhere = async () => {
-    await logoutEverywhere();
     router.replace("/login");
   };
 
@@ -64,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             : "text-slate-500 hover:bg-slate-100 hover:text-indigo-700 dark:text-slate-400 dark:hover:bg-slate-800",
         )}
       >
-        {item.label}
+        {NAV_I18N[item.href] ? t(NAV_I18N[item.href]) : item.label}
         {item.href === "/notifications" && unreadCount > 0 ? (
           <Badge variant="default" aria-label={`${unreadCount} unread`}>
             {unreadCount}
@@ -96,9 +112,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="mt-auto flex flex-col gap-2 p-4">
                 <Button variant="outline" onClick={handleSignOut}>
                   Sign out
-                </Button>
-                <Button variant="ghost" onClick={handleSignOutEverywhere}>
-                  Sign out everywhere
                 </Button>
               </div>
             </SheetContent>
@@ -133,21 +146,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                 connectivity === "connected"
                   ? "bg-primary"
                   : connectivity === "connecting"
-                    ? "bg-amber-500"
+                    ? "bg-brand"
                     : "bg-muted-foreground",
               )}
             />
             {connectivity === "connected"
-              ? "Live"
+              ? t("shell.live")
               : connectivity === "connecting"
-                ? "Connecting…"
-                : "Offline"}
+                ? t("shell.connecting")
+                : t("shell.offline")}
           </span>
+          <LanguageToggle />
+          <ThemeToggle />
           <Button variant="outline" size="sm" onClick={handleSignOut}>
-            Sign out
-          </Button>
-          <Button variant="ghost" size="sm" onClick={handleSignOutEverywhere}>
-            Sign out everywhere
+            {t("shell.signOut")}
           </Button>
         </div>
       </header>

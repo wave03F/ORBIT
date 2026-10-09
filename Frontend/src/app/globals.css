@@ -7,6 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* ORBIT brand amber (matches the hero logo's #f5a623 accent) — warmer than
+     Tailwind's amber-500 so CTAs sit in the cream/indigo palette. */
+  --color-brand: #f5a623;
+  --color-brand-hover: #f6b545;
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);

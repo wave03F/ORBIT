@@ -13,6 +13,7 @@ import { statusLabel, formatDateTime } from "@/lib/format/shipment-format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ErrorBanner } from "@/components/feedback/error-banner";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   DataCard,
@@ -132,7 +133,16 @@ export default function ShipmentsListPage() {
       ) : query.isError ? (
         <ErrorBanner error={query.error} title="Couldn't load shipments" />
       ) : items.length === 0 ? (
-        <p className="text-muted-foreground">No shipments match these filters.</p>
+        <EmptyState
+          title="No shipments yet"
+          description={
+            role === "CUSTOMER"
+              ? "Create your first shipment to start tracking it in real time."
+              : "No shipments match these filters."
+          }
+          actionHref={role === "CUSTOMER" ? "/shipments/new" : undefined}
+          actionLabel={role === "CUSTOMER" ? "New shipment" : undefined}
+        />
       ) : (
         <>
           <div className="hidden md:block">

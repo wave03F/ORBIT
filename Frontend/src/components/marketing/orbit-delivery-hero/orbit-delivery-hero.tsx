@@ -4,6 +4,10 @@ import { Component, type ReactNode, Suspense, lazy, useEffect, useRef, useState 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { createMotion, type MotionState } from "./motion";
+import { OrbitLogo } from "@/components/brand/orbit-logo";
+import { ThemeToggle } from "@/components/providers/theme-toggle";
+import { LanguageToggle } from "@/components/providers/language-toggle";
+import { useT } from "@/components/providers/i18n-provider";
 
 const PlanetScene = lazy(() => import("./planet-scene"));
 
@@ -25,7 +29,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
         <p>We couldn&apos;t load this little world.</p>
         <button
           onClick={() => location.reload()}
-          className="mt-2 rounded-full bg-amber-500 px-5 py-2 text-indigo-950"
+          className="mt-2 rounded-full bg-brand px-5 py-2 text-indigo-950"
         >
           Try again
         </button>
@@ -57,6 +61,16 @@ const stories: Record<string, { title: string; paragraphs: string[] }> = {
     ],
   },
 };
+
+/** Localized short nav label for a story key. */
+function storyLabel(key: string, t: ReturnType<typeof useT>): string {
+  const map: Record<string, Parameters<typeof t>[0]> = {
+    "How it works": "hero.howItWorks",
+    "For business": "hero.forBusiness",
+    "Our story": "hero.ourStory",
+  };
+  return map[key] ? t(map[key]) : key;
+}
 
 function StoryDialog({ story, onClose }: { story: string; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -91,7 +105,7 @@ function StoryDialog({ story, onClose }: { story: string; onClose: () => void })
         </p>
       ))}
       <button
-        className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-500 px-6 py-2.5 text-sm font-medium text-indigo-950 hover:bg-amber-400"
+        className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-medium text-indigo-950 hover:bg-brand-hover"
         onClick={onClose}
       >
         Meet our world <ArrowRight className="size-4" />
@@ -116,6 +130,7 @@ export interface OrbitDeliveryHeroProps {
  * component.
  */
 export default function OrbitDeliveryHero({ theme = "auto" }: OrbitDeliveryHeroProps) {
+  const t = useT();
   const motion = useRef<MotionState>(createMotion());
   const interaction = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -202,48 +217,19 @@ export default function OrbitDeliveryHero({ theme = "auto" }: OrbitDeliveryHeroP
     motion.current.lastInteraction = motion.current.time;
   };
 
-  const explore = () => {
-    interaction.current?.focus({ preventScroll: true });
-    if (window.innerWidth < 760) {
-      interaction.current?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "center" });
-    }
-    if (!reduced) nudge(1);
-  };
-
   return (
     <div
       data-theme={theme}
       className="relative flex h-screen max-h-screen w-screen max-w-[100vw] flex-col overflow-hidden bg-[radial-gradient(ellipse_at_6%_15%,_#fcfcfb_0%,_#f7f7f5_38%,_#f1f1ee_100%)] text-indigo-950 antialiased dark:bg-[radial-gradient(ellipse_at_6%_15%,_#10153a_0%,_#0b0f2e_50%,_#0d1130_100%)] dark:text-slate-50"
     >
       <header className="flex h-20 items-center justify-between px-[6.5%] max-[1150px]:h-[76px] max-[1150px]:px-[5%] max-[759px]:h-[76px] max-[759px]:px-6">
-        <a href="./" aria-label="Orbit Delivery home" className="flex items-center gap-3">
-          <svg viewBox="0 0 38 38" aria-hidden className="size-9">
-            <defs>
-              <radialGradient id="orbit-logo-gradient" cx="30%" cy="20%">
-                <stop stopColor="#5c6bc0" />
-                <stop offset="1" stopColor="#1e2a5e" />
-              </radialGradient>
-            </defs>
-            <circle cx="23" cy="15" r="14" fill="url(#orbit-logo-gradient)" />
-            <circle cx="10" cy="27" r="8" fill="#3949ab" />
-            <circle cx="15" cy="8" r="3.5" fill="#f5a623" opacity={0.85} />
-          </svg>
-          <span className="flex flex-col gap-1 text-3xl font-semibold tracking-tight text-indigo-950 max-[759px]:text-2xl dark:text-slate-50">
-            orbit
-            <small className="ml-0.5 text-[8px] font-medium uppercase tracking-[0.24em] text-slate-400 max-[759px]:text-[7px]">
-              delivery
-            </small>
-          </span>
-        </a>
+        <OrbitLogo href="/" size="md" />
         <nav
           aria-label="Main navigation"
-          className="absolute left-1/2 flex -translate-x-1/2 items-center gap-12 max-[759px]:hidden"
+          className="absolute left-1/2 flex -translate-x-1/2 items-center gap-12 max-[1150px]:hidden"
         >
-          <button onClick={explore} className="py-3 text-sm text-slate-500 hover:text-indigo-600">
-            Delivery
-          </button>
           <Link href="/track" className="py-3 text-sm text-slate-500 hover:text-indigo-600">
-            Track a shipment
+            {t("common.trackShipment")}
           </Link>
           {Object.keys(stories).map((item) => (
             <button
@@ -251,22 +237,24 @@ export default function OrbitDeliveryHero({ theme = "auto" }: OrbitDeliveryHeroP
               onClick={() => setStory(item)}
               className="py-3 text-sm text-slate-500 hover:text-indigo-600"
             >
-              {item}
+              {storyLabel(item, t)}
             </button>
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          <LanguageToggle />
+          <ThemeToggle />
           <Link
             href="/login"
-            className="hidden text-sm text-slate-600 hover:text-indigo-600 max-[759px]:flex max-[759px]:text-xs sm:flex dark:text-slate-300"
+            className="hidden text-sm text-slate-600 hover:text-indigo-600 sm:flex dark:text-slate-300"
           >
-            Log in
+            {t("auth.logIn")}
           </Link>
           <Link
             href="/register"
-            className="rounded-full bg-amber-500 px-7 py-3.5 text-sm font-medium text-indigo-950 hover:bg-amber-400 max-[759px]:px-4 max-[759px]:py-3 max-[759px]:text-xs"
+            className="rounded-full bg-brand px-7 py-3.5 text-sm font-medium text-indigo-950 hover:bg-brand-hover max-[759px]:px-4 max-[759px]:py-3 max-[759px]:text-xs"
           >
-            Get started
+            {t("auth.getStarted")}
           </Link>
         </div>
       </header>
@@ -275,29 +263,26 @@ export default function OrbitDeliveryHero({ theme = "auto" }: OrbitDeliveryHeroP
         <section aria-labelledby="hero-title" className="relative w-full">
           <div className="relative z-[3] ml-[6.5%] w-[45%] pt-[clamp(24px,6vh,100px)] max-[1150px]:ml-[5%] max-[1150px]:w-[48%] max-[1150px]:pt-[48px] max-[759px]:mx-6 max-[759px]:w-[calc(100%-48px)] max-[759px]:pt-6">
             <p className="mb-2 text-xs font-medium uppercase tracking-[0.36em] text-indigo-400 max-[759px]:mb-3 max-[759px]:text-[9px] max-[759px]:tracking-[0.33em]">
-              Good things, on their way
+              {t("hero.eyebrow")}
             </p>
             <h1
               id="hero-title"
               className="mb-3 text-[clamp(32px,4vh,100px)] font-medium leading-[1.03] tracking-[-0.064em] text-indigo-950 max-[1150px]:text-[clamp(32px,4.5vh,65px)] max-[759px]:mb-4 max-[759px]:text-[clamp(40px,10vw,80px)] max-[759px]:leading-[1.025] dark:text-slate-50"
             >
-              Good things.
+              {t("hero.title1")}
               <br />
-              Delivered
-              <br />
-              <em className="font-serif text-[1.12em] not-italic leading-[0.92] tracking-[-0.035em] text-amber-500">
-                with care.
+              <em className="font-serif text-[1.12em] not-italic leading-[0.92] tracking-[-0.035em] text-brand">
+                {t("hero.title2")}
               </em>
             </h1>
             <p className="mb-4 max-w-[370px] text-[clamp(13px,1.6vh,21px)] leading-[1.45] tracking-[-0.3px] text-slate-500 max-[759px]:mb-5 max-[759px]:max-w-[340px] max-[759px]:text-[15px] max-[759px]:leading-[1.6]">
-              Parcels, packages, and a little peace of mind.
-              <br className="hidden min-[760px]:inline" /> From your doorstep to theirs.
+              {t("hero.tagline")}
             </p>
             <Link
-              href="/register"
-              className="inline-flex min-h-[44px] min-w-[183px] items-center justify-center gap-2 rounded-full bg-amber-500 px-7 py-2.5 text-base font-medium text-indigo-950 hover:bg-amber-400 max-[759px]:min-h-[51px] max-[759px]:min-w-[163px] max-[759px]:px-6 max-[759px]:py-3.5 max-[759px]:text-sm"
+              href="/track"
+              className="inline-flex min-h-[44px] min-w-[183px] items-center justify-center gap-2 rounded-full bg-brand px-7 py-2.5 text-base font-medium text-indigo-950 hover:bg-brand-hover max-[759px]:min-h-[51px] max-[759px]:min-w-[163px] max-[759px]:px-6 max-[759px]:py-3.5 max-[759px]:text-sm"
             >
-              Meet your courier <ArrowRight className="size-5" />
+              {t("common.trackShipment")} <ArrowRight className="size-5" />
             </Link>
           </div>
 
@@ -415,7 +400,7 @@ export default function OrbitDeliveryHero({ theme = "auto" }: OrbitDeliveryHeroP
           aria-label={auto ? "Pause and greet the courier" : "Start moving"}
           className="pointer-events-auto flex items-center gap-2 px-2 text-[10px] text-slate-400 opacity-80 hover:opacity-100"
         >
-          <span>{auto ? "Pause" : "Start"}</span>
+          <span>{auto ? t("hero.pause") : t("hero.start")}</span>
         </button>
         <p className="m-0 text-right text-[10px] uppercase leading-[1.8] tracking-[0.25em] text-slate-400 max-[759px]:text-[8px] max-[759px]:tracking-[0.18em]">
           A little

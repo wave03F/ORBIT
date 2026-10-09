@@ -6,6 +6,7 @@ import { apiRequest } from "@/lib/api/client";
 import { userKeys } from "@/lib/api/query-keys";
 import { useAdminUser } from "@/hooks/queries/use-admin";
 import { isApiError } from "@/lib/errors/api-error";
+import { toastSuccess, toastError } from "@/lib/toast";
 import type { UserView } from "@/lib/auth/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,18 +54,18 @@ function Body({ user, userId }: { user: UserView; userId: string }) {
       queryClient.setQueryData(userKeys.detail(userId), updated);
       queryClient.invalidateQueries({ queryKey: userKeys.all });
       setNotice("Status updated.");
+      toastSuccess(updated.isActive ? "User activated." : "User deactivated.");
     },
     onError: (e) => {
-      // 409 ASSIGNMENT_CONFLICT: no write occurred — display reverts to the
-      // server value automatically because we never optimistically changed it
-      // (Requirement 8.4).
       if (isApiError(e) && e.code === "ASSIGNMENT_CONFLICT") {
-        setNotice(
-          "This courier has active assignments and can't be deactivated yet.",
-        );
+        const msg =
+          "This courier has active assignments and can't be deactivated yet.";
+        setNotice(msg);
+        toastError(e, msg);
         return;
       }
       setError(e);
+      toastError(e);
     },
   });
 

@@ -33,7 +33,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function AccountPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { logout } = useAuth();
+  const { logout, logoutEverywhere } = useAuth();
 
   const meQuery = useQuery({
     queryKey: userKeys.me(),
@@ -64,7 +64,50 @@ export default function AccountPage() {
           router.replace("/login");
         }}
       />
+
+      <SecurityCard
+        onSignOutEverywhere={async () => {
+          await logoutEverywhere();
+          router.replace("/login");
+        }}
+      />
     </div>
+  );
+}
+
+function SecurityCard({
+  onSignOutEverywhere,
+}: {
+  onSignOutEverywhere: () => Promise<void>;
+}) {
+  const [pending, setPending] = useState(false);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>Security</h2>
+        </CardTitle>
+        <CardDescription>
+          Sign out of every device where you&apos;re currently logged in.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button
+          variant="outline"
+          disabled={pending}
+          onClick={async () => {
+            setPending(true);
+            try {
+              await onSignOutEverywhere();
+            } finally {
+              setPending(false);
+            }
+          }}
+        >
+          {pending ? "Signing out…" : "Sign out everywhere"}
+        </Button>
+      </CardContent>
+    </Card>
   );
 }
 

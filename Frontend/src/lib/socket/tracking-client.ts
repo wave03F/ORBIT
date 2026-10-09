@@ -24,7 +24,10 @@ let socket: Socket | null = null;
 export function getTrackingSocket(): Socket {
   if (socket) return socket;
   socket = io(socketNamespaceUrl, {
-    transports: ["websocket"],
+    // Start with polling and upgrade to websocket. A websocket-only transport
+    // can fail behind proxies/CDNs (e.g. Render + Cloudflare) that don't
+    // complete the direct upgrade, leaving the client stuck "Connecting…".
+    transports: ["polling", "websocket"],
     autoConnect: false,
     reconnection: true,
     reconnectionAttempts: Infinity,

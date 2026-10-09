@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Bell } from "lucide-react";
 import {
   useNotifications,
   useMarkRead,
@@ -12,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ErrorBanner } from "@/components/feedback/error-banner";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format/shipment-format";
 
@@ -81,7 +83,11 @@ export default function NotificationsPage() {
       ) : query.isError ? (
         <ErrorBanner error={query.error} title="Couldn't load notifications" />
       ) : items.length === 0 ? (
-        <p className="text-muted-foreground">No notifications match.</p>
+        <EmptyState
+          icon={<Bell className="size-7" aria-hidden />}
+          title="You're all caught up"
+          description="No notifications match this filter."
+        />
       ) : (
         <>
           <ul className="space-y-2">

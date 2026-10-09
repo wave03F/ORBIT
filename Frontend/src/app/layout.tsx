@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { AuthProvider } from "@/components/providers/auth-provider";
+import { ThemeProvider } from "@/components/providers/theme-provider";
+import { I18nProvider } from "@/components/providers/i18n-provider";
 import { LiveRegion } from "@/components/providers/live-region";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -26,16 +28,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="flex h-full min-h-full flex-col overflow-hidden">
-        <QueryProvider>
-          <AuthProvider>
-            {children}
-            <LiveRegion />
-            <Toaster />
-          </AuthProvider>
-        </QueryProvider>
+      <body className="min-h-screen antialiased">
+        <ThemeProvider>
+          <I18nProvider>
+            <QueryProvider>
+              <AuthProvider>
+                {children}
+                <LiveRegion />
+                <Toaster />
+              </AuthProvider>
+            </QueryProvider>
+          </I18nProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

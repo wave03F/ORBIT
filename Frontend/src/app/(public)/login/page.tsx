@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -12,25 +12,57 @@ import {
 import { useAuth } from "@/components/providers/auth-provider";
 import { isApiError } from "@/lib/errors/api-error";
 import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { OrbitBackground } from "@/components/brand/orbit-background";
 import { OrbitLogo } from "@/components/brand/orbit-logo";
+import { ThemeToggle } from "@/components/providers/theme-toggle";
+import { LanguageToggle } from "@/components/providers/language-toggle";
+import { useT } from "@/components/providers/i18n-provider";
 import { FormField } from "@/components/forms/form-field";
 import { RetryAfterCountdown } from "@/components/feedback/retry-after-countdown";
+
+const REMEMBER_KEY = "orbit.rememberedEmail";
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const t = useT();
   const [formError, setFormError] = useState<string | null>(null);
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
+  const [remember, setRemember] = useState(false);
 
   const form = useForm<LoginRequest>({
     resolver: zodResolver(loginRequestSchema),
     defaultValues: { email: "", password: "" },
   });
 
+  // Prefill a remembered email (not the password) on mount.
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem(REMEMBER_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    if (saved) {
+      queueMicrotask(() => {
+        form.setValue("email", saved as string);
+        setRemember(true);
+      });
+    }
+  }, [form]);
+
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
     setRetryAfter(null);
+    // Persist (or clear) the remembered email — never the password.
+    try {
+      if (remember) window.localStorage.setItem(REMEMBER_KEY, values.email);
+      else window.localStorage.removeItem(REMEMBER_KEY);
+    } catch {
+      /* storage unavailable */
+    }
     try {
       await login(values);
       router.replace("/dashboard");
@@ -59,24 +91,28 @@ export default function LoginPage() {
 
   return (
     <OrbitBackground className="flex min-h-screen flex-col">
-      <header className="flex h-16 items-center px-6">
+      <header className="flex h-16 items-center justify-between px-6">
         <OrbitLogo size="sm" />
+        <div className="flex items-center gap-2">
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
       </header>
       <main className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-md">
           <div className="mb-6 text-center">
             <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.33em] text-indigo-400">
-              Welcome back
+              {t("auth.welcomeBack")}
             </p>
             <h1 className="text-4xl font-medium tracking-tight text-indigo-950 dark:text-slate-50">
-              Sign <em className="font-serif not-italic text-amber-500">in</em>
+              {t("auth.signIn")}
             </h1>
           </div>
-          <Card className="w-full">
+          <Card className="w-full border-white/60 bg-white/80 shadow-xl shadow-indigo-950/5 backdrop-blur-sm dark:border-slate-700/60 dark:bg-slate-900/70">
             <CardContent className="pt-6">
               <form onSubmit={onSubmit} noValidate className="space-y-4">
                 <FormField
-                  label="Email"
+                  label={t("auth.email")}
                   type="email"
                   autoComplete="email"
                   registration={form.register("email")}
@@ -84,13 +120,24 @@ export default function LoginPage() {
                   disabled={disabled}
                 />
                 <FormField
-                  label="Password"
+                  label={t("auth.password")}
                   type="password"
                   autoComplete="current-password"
                   registration={form.register("password")}
                   error={form.formState.errors.password}
                   disabled={disabled}
                 />
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="remember"
+                    checked={remember}
+                    onCheckedChange={(c) => setRemember(c === true)}
+                    disabled={disabled}
+                  />
+                  <Label htmlFor="remember" className="text-sm font-normal text-muted-foreground">
+                    {t("auth.rememberEmail")}
+                  </Label>
+                </div>
                 {formError ? (
                   <p role="alert" className="text-sm text-destructive">
                     {formError}
@@ -106,15 +153,15 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={disabled}
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-amber-500 px-7 text-sm font-medium text-indigo-950 transition-colors hover:bg-amber-400 disabled:opacity-50"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-brand px-7 text-sm font-medium text-indigo-950 transition-colors hover:bg-brand-hover disabled:opacity-50"
                 >
-                  {form.formState.isSubmitting ? "Signing in…" : "Sign in"}
+                  {form.formState.isSubmitting ? t("common.saving") : t("auth.signIn")}
                 </button>
               </form>
               <p className="mt-4 text-center text-sm text-muted-foreground">
-                Don&apos;t have an account?{" "}
+                {t("auth.noAccount")}{" "}
                 <Link href="/register" className="text-indigo-600 underline-offset-4 hover:underline">
-                  Create one
+                  {t("auth.createOne")}
                 </Link>
               </p>
             </CardContent>

@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/shipments/status-badge";
 import { statusLabel, formatDateTime } from "@/lib/format/shipment-format";
 import { Button } from "@/components/ui/button";
 import { ErrorBanner } from "@/components/feedback/error-banner";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   DataCard,
@@ -64,7 +65,10 @@ export default function CourierAssignmentsPage() {
       ) : query.isError ? (
         <ErrorBanner error={query.error} title="Couldn't load assignments" />
       ) : items.length === 0 ? (
-        <p className="text-muted-foreground">No assignments match this filter.</p>
+        <EmptyState
+          title="No assignments"
+          description="You have no deliveries matching this filter right now."
+        />
       ) : (
         <>
           <div className="hidden md:block">

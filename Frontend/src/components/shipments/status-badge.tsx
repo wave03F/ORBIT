@@ -1,3 +1,5 @@
+"use client";
+
 import {
   CheckCircle2,
   Circle,
@@ -11,6 +13,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { statusLabel } from "@/lib/format/shipment-format";
+import { useT } from "@/components/providers/i18n-provider";
 import type { ShipmentStatus } from "@/lib/validation/shipment.schema";
 
 /**
@@ -34,12 +37,13 @@ const CONFIG: Record<
 };
 
 export function StatusBadge({ status }: { status: ShipmentStatus }) {
+  const t = useT();
   const config = CONFIG[status] ?? CONFIG.CREATED;
   const Icon = config.icon;
   return (
     <Badge variant={config.variant}>
       <Icon aria-hidden />
-      {statusLabel(status)}
+      {t(`status.${status}` as never, statusLabel(status))}
     </Badge>
   );
 }

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <radialGradient id="planet" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#5c6bc0"/>
+      <stop offset="1" stop-color="#1e2a5e"/>
+    </radialGradient>
+  </defs>
+  <!-- main planet -->
+  <circle cx="19" cy="13" r="11" fill="url(#planet)"/>
+  <!-- moon -->
+  <circle cx="10" cy="24" r="6" fill="#3949ab"/>
+  <!-- amber spark -->
+  <circle cx="13.5" cy="8.5" r="3" fill="#f5a623"/>
+</svg>

@@ -14,6 +14,9 @@ import { isApiError } from "@/lib/errors/api-error";
 import { Card, CardContent } from "@/components/ui/card";
 import { OrbitBackground } from "@/components/brand/orbit-background";
 import { OrbitLogo } from "@/components/brand/orbit-logo";
+import { ThemeToggle } from "@/components/providers/theme-toggle";
+import { LanguageToggle } from "@/components/providers/language-toggle";
+import { useT } from "@/components/providers/i18n-provider";
 import { FormField } from "@/components/forms/form-field";
 import { RetryAfterCountdown } from "@/components/feedback/retry-after-countdown";
 
@@ -29,6 +32,7 @@ const FIELD_NAMES: (keyof RegisterRequest)[] = [
 export default function RegisterPage() {
   const router = useRouter();
   const { register: registerUser } = useAuth();
+  const t = useT();
   const [formError, setFormError] = useState<string | null>(null);
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
 
@@ -90,25 +94,28 @@ export default function RegisterPage() {
 
   return (
     <OrbitBackground className="flex min-h-screen flex-col">
-      <header className="flex h-16 items-center px-6">
+      <header className="flex h-16 items-center justify-between px-6">
         <OrbitLogo size="sm" />
+        <div className="flex items-center gap-2">
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
       </header>
       <main className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-md">
           <div className="mb-6 text-center">
             <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.33em] text-indigo-400">
-              Good things, on their way
+              {t("track.goodThings")}
             </p>
             <h1 className="text-4xl font-medium tracking-tight text-indigo-950 dark:text-slate-50">
-              Create your{" "}
-              <em className="font-serif not-italic text-amber-500">account</em>
+              {t("reg.title")}
             </h1>
           </div>
-          <Card className="w-full">
+          <Card className="w-full border-white/60 bg-white/80 shadow-xl shadow-indigo-950/5 backdrop-blur-sm dark:border-slate-700/60 dark:bg-slate-900/70">
             <CardContent className="pt-6">
               <form onSubmit={onSubmit} noValidate className="space-y-4">
             <FormField
-              label="Email"
+              label={t("auth.email")}
               type="email"
               autoComplete="email"
               registration={form.register("email")}
@@ -117,14 +124,14 @@ export default function RegisterPage() {
             />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
-                label="First name"
+                label={t("reg.firstName")}
                 autoComplete="given-name"
                 registration={form.register("firstName")}
                 error={form.formState.errors.firstName}
                 disabled={disabled}
               />
               <FormField
-                label="Last name"
+                label={t("reg.lastName")}
                 autoComplete="family-name"
                 registration={form.register("lastName")}
                 error={form.formState.errors.lastName}
@@ -132,27 +139,27 @@ export default function RegisterPage() {
               />
             </div>
             <FormField
-              label="Phone"
+              label={t("reg.phone")}
               type="tel"
               autoComplete="tel"
               placeholder="+15551234567"
-              hint="Include the country code, e.g. +1."
+              hint={t("reg.phoneHint")}
               registration={form.register("phone")}
               error={form.formState.errors.phone}
               disabled={disabled}
             />
             <FormField
-              label="Company name (optional)"
+              label={t("reg.company")}
               autoComplete="organization"
               registration={form.register("companyName")}
               error={form.formState.errors.companyName}
               disabled={disabled}
             />
             <FormField
-              label="Password"
+              label={t("auth.password")}
               type="password"
               autoComplete="new-password"
-              hint="At least 8 characters with upper, lower, a digit, and a symbol."
+              hint={t("reg.passwordHint")}
               registration={form.register("password")}
               error={form.formState.errors.password}
               disabled={disabled}
@@ -172,15 +179,15 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={disabled}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-amber-500 px-7 text-sm font-medium text-indigo-950 transition-colors hover:bg-amber-400 disabled:opacity-50"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-brand px-7 text-sm font-medium text-indigo-950 transition-colors hover:bg-brand-hover disabled:opacity-50"
             >
-              {form.formState.isSubmitting ? "Creating account…" : "Create account"}
+              {form.formState.isSubmitting ? t("reg.creating") : t("auth.createAccount")}
             </button>
           </form>
           <p className="mt-4 text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
+            {t("auth.haveAccount")}{" "}
             <Link href="/login" className="text-indigo-600 underline-offset-4 hover:underline">
-              Sign in
+              {t("auth.signIn")}
             </Link>
           </p>
             </CardContent>
