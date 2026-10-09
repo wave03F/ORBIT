@@ -141,6 +141,16 @@ const en: Dict = {
   "hero.story2Body": "Scan the QR on any parcel for instant status, or share a tracking link that updates in real time without an account.",
   "hero.story3Title": "Built for every role",
   "hero.story3Body": "Customers create and track. Couriers manage deliveries and share live location. Admins oversee the whole fleet.",
+  // story dialogs (opened from hero nav)
+  "story.howItWorks.title": "From pickup to your door — tracked the whole way.",
+  "story.howItWorks.p1": "Every shipment moves through a clear set of stages — confirmed, assigned, picked up, in transit, out for delivery, delivered — and you can watch it happen live.",
+  "story.howItWorks.p2": "Scan the QR code on any parcel to pull up its status instantly, or share a tracking link that updates in real time without an account.",
+  "story.forBusiness.title": "Built for teams that ship and teams that deliver.",
+  "story.forBusiness.p1": "Customers create and track shipments. Couriers manage their own deliveries and share live location while en route. Admins oversee the whole fleet, assign couriers, and watch performance analytics update as it happens.",
+  "story.forBusiness.p2": "One dashboard, three roles, the same real-time picture for everyone.",
+  "story.ourStory.title": "Every parcel brings us closer.",
+  "story.ourStory.p1": "A gift for someone far away. An order someone has been waiting for. An everyday essential, right at the door.",
+  "story.ourStory.p2": "Orbit Delivery is built around a simple idea: what we carry matters, and so does how we get it there.",
 };
 
 const th: Dict = {
@@ -259,6 +269,15 @@ const th: Dict = {
   "hero.story2Body": "สแกน QR บนพัสดุเพื่อดูสถานะทันที หรือแชร์ลิงก์ติดตามที่อัปเดตเรียลไทม์โดยไม่ต้องมีบัญชี",
   "hero.story3Title": "ออกแบบมาเพื่อทุกบทบาท",
   "hero.story3Body": "ลูกค้าสร้างและติดตาม พนักงานส่งจัดการงานและแชร์ตำแหน่ง แอดมินดูแลทั้งระบบ",
+  "story.howItWorks.title": "จากจุดรับถึงหน้าบ้านคุณ — ติดตามได้ตลอดทาง",
+  "story.howItWorks.p1": "พัสดุทุกชิ้นเดินผ่านขั้นตอนชัดเจน — ยืนยัน มอบหมาย รับพัสดุ ขนส่ง จัดส่ง ส่งสำเร็จ — และคุณดูได้แบบสด ๆ",
+  "story.howItWorks.p2": "สแกน QR บนพัสดุเพื่อดูสถานะทันที หรือแชร์ลิงก์ติดตามที่อัปเดตเรียลไทม์โดยไม่ต้องมีบัญชี",
+  "story.forBusiness.title": "สร้างมาเพื่อทีมที่ส่งและทีมที่จัดส่ง",
+  "story.forBusiness.p1": "ลูกค้าสร้างและติดตามพัสดุ พนักงานส่งจัดการงานของตัวเองและแชร์ตำแหน่งระหว่างทาง แอดมินดูแลทั้งระบบ มอบหมายพนักงาน และดูสถิติแบบเรียลไทม์",
+  "story.forBusiness.p2": "แดชบอร์ดเดียว สามบทบาท เห็นภาพเรียลไทม์เหมือนกันทุกคน",
+  "story.ourStory.title": "ทุกพัสดุทำให้เราใกล้กันขึ้น",
+  "story.ourStory.p1": "ของขวัญให้คนไกล ออเดอร์ที่ใครบางคนรอคอย ของใช้ประจำวันที่ส่งถึงหน้าบ้าน",
+  "story.ourStory.p2": "Orbit Delivery สร้างจากแนวคิดง่าย ๆ ว่าสิ่งที่เราขนส่งนั้นสำคัญ และวิธีที่เราส่งก็สำคัญเช่นกัน",
 };
 
 export const DICTIONARIES: Record<Locale, Dict> = { en, th };

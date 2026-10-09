@@ -73,6 +73,7 @@ function storyLabel(key: string, t: ReturnType<typeof useT>): string {
 }
 
 function StoryDialog({ story, onClose }: { story: string; onClose: () => void }) {
+  const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -80,6 +81,32 @@ function StoryDialog({ story, onClose }: { story: string; onClose: () => void })
     node?.showModal();
     return () => node?.close();
   }, []);
+
+  // Map the story key to its localized content keys.
+  const content: Record<
+    string,
+    { label: Parameters<typeof t>[0]; title: Parameters<typeof t>[0]; p1: Parameters<typeof t>[0]; p2: Parameters<typeof t>[0] }
+  > = {
+    "How it works": {
+      label: "hero.howItWorks",
+      title: "story.howItWorks.title",
+      p1: "story.howItWorks.p1",
+      p2: "story.howItWorks.p2",
+    },
+    "For business": {
+      label: "hero.forBusiness",
+      title: "story.forBusiness.title",
+      p1: "story.forBusiness.p1",
+      p2: "story.forBusiness.p2",
+    },
+    "Our story": {
+      label: "hero.ourStory",
+      title: "story.ourStory.title",
+      p1: "story.ourStory.p1",
+      p2: "story.ourStory.p2",
+    },
+  };
+  const c = content[story];
 
   return (
     <dialog
@@ -97,18 +124,28 @@ function StoryDialog({ story, onClose }: { story: string; onClose: () => void })
       >
         &times;
       </button>
-      <span className="text-xs font-medium uppercase tracking-[0.36em] text-indigo-400">{story}</span>
-      <h2 className="mt-5 mb-5 text-4xl font-medium tracking-tight text-indigo-950 dark:text-slate-50">{stories[story].title}</h2>
-      {stories[story].paragraphs.map((p) => (
-        <p key={p} className="text-sm leading-7 text-slate-500 dark:text-slate-400">
-          {p}
-        </p>
-      ))}
+      <span className="text-xs font-medium uppercase tracking-[0.36em] text-indigo-400">
+        {c ? t(c.label) : story}
+      </span>
+      <h2 className="mt-5 mb-5 text-4xl font-medium tracking-tight text-indigo-950 dark:text-slate-50">
+        {c ? t(c.title) : stories[story].title}
+      </h2>
+      {c
+        ? [t(c.p1), t(c.p2)].map((p) => (
+            <p key={p} className="text-sm leading-7 text-slate-500 dark:text-slate-400">
+              {p}
+            </p>
+          ))
+        : stories[story].paragraphs.map((p) => (
+            <p key={p} className="text-sm leading-7 text-slate-500 dark:text-slate-400">
+              {p}
+            </p>
+          ))}
       <button
         className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-medium text-indigo-950 hover:bg-brand-hover"
         onClick={onClose}
       >
-        Meet our world <ArrowRight className="size-4" />
+        {t("auth.getStarted")} <ArrowRight className="size-4" />
       </button>
     </dialog>
   );
@@ -374,9 +411,9 @@ export default function OrbitDeliveryHero({ theme = "auto" }: OrbitDeliveryHeroP
             className={`pointer-events-none absolute right-[6.2%] top-[17%] z-[3] w-40 text-slate-300 transition-opacity max-[1150px]:right-[4%] max-[1150px]:top-[18%] max-[1150px]:w-[115px] max-[759px]:bottom-[290px] max-[759px]:right-4 max-[759px]:top-auto max-[759px]:w-24 ${dragging ? "opacity-60" : ""}`}
           >
             <p className="m-0 text-right text-sm italic leading-[1.35] max-[1150px]:text-xs max-[759px]:text-[11px]">
-              {!auto ? "Press Start" : dragging ? "Good things." : "Drag to turn"}
+              {!auto ? t("hero.pressStart") : dragging ? t("hero.title1") : t("hero.dragToTurn")}
               <br />
-              {!auto ? "to keep moving" : dragging ? "On their way." : "the world"}
+              {!auto ? t("hero.toKeepMoving") : dragging ? t("hero.title2") : t("hero.theWorld")}
             </p>
           </div>
 
@@ -390,9 +427,9 @@ export default function OrbitDeliveryHero({ theme = "auto" }: OrbitDeliveryHeroP
 
       <footer className="pointer-events-none absolute bottom-6 left-[6.5%] right-[5.1%] z-[4] flex items-end justify-between max-[759px]:bottom-4 max-[759px]:left-6 max-[759px]:right-6">
         <p className="m-0 text-[10px] uppercase leading-[1.8] tracking-[0.25em] text-slate-400 max-[759px]:text-[8px] max-[759px]:tracking-[0.18em]">
-          Small parcels
+          {t("hero.smallParcels")}
           <br />
-          Big possibilities
+          {t("hero.bigPossibilities")}
         </p>
         <button
           onClick={toggleMotion}
@@ -403,11 +440,7 @@ export default function OrbitDeliveryHero({ theme = "auto" }: OrbitDeliveryHeroP
           <span>{auto ? t("hero.pause") : t("hero.start")}</span>
         </button>
         <p className="m-0 text-right text-[10px] uppercase leading-[1.8] tracking-[0.25em] text-slate-400 max-[759px]:text-[8px] max-[759px]:tracking-[0.18em]">
-          A little
-          <br />
-          closer
-          <br />
-          to you
+          {t("hero.aLittleCloser")}
         </p>
       </footer>
 
