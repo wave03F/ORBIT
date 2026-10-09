@@ -18,6 +18,7 @@ import { ThemeToggle } from "@/components/providers/theme-toggle";
 import { LanguageToggle } from "@/components/providers/language-toggle";
 import { useT } from "@/components/providers/i18n-provider";
 import { FormField } from "@/components/forms/form-field";
+import { PhoneField } from "@/components/forms/phone-field";
 import { RetryAfterCountdown } from "@/components/feedback/retry-after-countdown";
 
 const FIELD_NAMES: (keyof RegisterRequest)[] = [
@@ -138,15 +139,14 @@ export default function RegisterPage() {
                 disabled={disabled}
               />
             </div>
-            <FormField
+            <PhoneField
               label={t("reg.phone")}
-              type="tel"
-              autoComplete="tel"
-              placeholder="+15551234567"
               hint={t("reg.phoneHint")}
-              registration={form.register("phone")}
               error={form.formState.errors.phone}
               disabled={disabled}
+              onChange={(e164) =>
+                form.setValue("phone", e164, { shouldValidate: true })
+              }
             />
             <FormField
               label={t("reg.company")}
