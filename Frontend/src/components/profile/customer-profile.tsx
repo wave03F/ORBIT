@@ -21,6 +21,7 @@ import {
 import { FormField } from "@/components/forms/form-field";
 import { ErrorBanner } from "@/components/feedback/error-banner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useT } from "@/components/providers/i18n-provider";
 
 interface CustomerView {
   id: string;
@@ -30,6 +31,7 @@ interface CustomerView {
 
 export function CustomerProfile() {
   const queryClient = useQueryClient();
+  const t = useT();
   const meQuery = useQuery({
     queryKey: customerKeys.me(),
     queryFn: () => apiRequest<CustomerView>("/customers/me", { method: "GET" }),
@@ -37,11 +39,11 @@ export function CustomerProfile() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Company profile</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("prof.companyProfile")}</h1>
       {meQuery.isLoading ? (
         <Skeleton className="h-40 w-full" />
       ) : meQuery.isError ? (
-        <ErrorBanner error={meQuery.error} title="Couldn't load your profile" />
+        <ErrorBanner error={meQuery.error} title={t("acct.couldntLoad")} />
       ) : meQuery.data ? (
         <Form
           data={meQuery.data}
@@ -57,6 +59,7 @@ export function CustomerProfile() {
 function Form({ data, onSaved }: { data: CustomerView; onSaved: () => void }) {
   const [serverError, setServerError] = useState<unknown>(null);
   const [saved, setSaved] = useState(false);
+  const t = useT();
   const form = useForm<CustomerUpdate>({
     resolver: zodResolver(customerUpdateSchema),
     defaultValues: { companyName: data.companyName },
@@ -78,7 +81,7 @@ function Form({ data, onSaved }: { data: CustomerView; onSaved: () => void }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>Details</h2>
+          <h2>{t("prof.details")}</h2>
         </CardTitle>
         <CardDescription>
           {data.user.firstName} {data.user.lastName} · {data.user.email}
@@ -87,8 +90,8 @@ function Form({ data, onSaved }: { data: CustomerView; onSaved: () => void }) {
       <CardContent>
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <FormField
-            label="Company name"
-            hint="Leave blank to clear it."
+            label={t("prof.companyName")}
+            hint={t("prof.companyNameHint")}
             registration={form.register("companyName", {
               setValueAs: (v) => (v === "" ? null : v),
             })}
@@ -97,11 +100,11 @@ function Form({ data, onSaved }: { data: CustomerView; onSaved: () => void }) {
           {serverError ? <ErrorBanner error={serverError} /> : null}
           {saved ? (
             <p role="status" className="text-sm text-primary">
-              Profile updated.
+              {t("acct.profileUpdated")}
             </p>
           ) : null}
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Saving…" : "Save changes"}
+            {form.formState.isSubmitting ? t("common.saving") : t("common.save")}
           </Button>
         </form>
       </CardContent>

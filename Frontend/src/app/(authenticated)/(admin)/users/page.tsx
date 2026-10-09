@@ -21,21 +21,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useT } from "@/components/providers/i18n-provider";
 
 const ROLES = ["CUSTOMER", "COURIER", "ADMIN"] as const;
 
 export default function AdminUsersPage() {
   const [role, setRole] = useState("");
   const [page, setPage] = useState(1);
+  const t = useT();
   const query = useAdminUsers({ role: role || undefined, page, limit: 20 });
   const items = query.data?.data ?? [];
   const pagination = query.data?.pagination ?? null;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("nav.users")}</h1>
       <select
-        aria-label="Filter by role"
+        aria-label={t("filter.byRole")}
         className="h-9 w-48 rounded-lg border border-input bg-transparent px-2.5 text-sm"
         value={role}
         onChange={(e) => {
@@ -43,7 +45,7 @@ export default function AdminUsersPage() {
           setPage(1);
         }}
       >
-        <option value="">All roles</option>
+        <option value="">{t("adm.allRoles")}</option>
         {ROLES.map((r) => (
           <option key={r} value={r}>
             {r}
@@ -54,18 +56,18 @@ export default function AdminUsersPage() {
       {query.isLoading ? (
         <Skeleton className="h-64 w-full" />
       ) : query.isError ? (
-        <ErrorBanner error={query.error} title="Couldn't load users" />
+        <ErrorBanner error={query.error} title={t("err.loadUsers")} />
       ) : (
         <>
           <div className="hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Created</TableHead>
+                  <TableHead>{t("adm.name")}</TableHead>
+                  <TableHead>{t("adm.email")}</TableHead>
+                  <TableHead>{t("adm.role")}</TableHead>
+                  <TableHead>{t("adm.statusCol")}</TableHead>
+                  <TableHead>{t("adm.created")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -83,7 +85,7 @@ export default function AdminUsersPage() {
                     <TableCell>{u.role}</TableCell>
                     <TableCell>
                       <Badge variant={u.isActive ? "default" : "destructive"}>
-                        {u.isActive ? "Active" : "Inactive"}
+                        {u.isActive ? t("adm.active") : t("adm.inactive")}
                       </Badge>
                     </TableCell>
                     <TableCell>{formatDateTime(u.createdAt)}</TableCell>
@@ -104,12 +106,12 @@ export default function AdminUsersPage() {
                     {u.firstName} {u.lastName}
                   </Link>
                   <Badge variant={u.isActive ? "default" : "destructive"}>
-                    {u.isActive ? "Active" : "Inactive"}
+                    {u.isActive ? t("adm.active") : t("adm.inactive")}
                   </Badge>
                 </div>
-                <DataCardRow label="Email">{u.email}</DataCardRow>
-                <DataCardRow label="Role">{u.role}</DataCardRow>
-                <DataCardRow label="Created">
+                <DataCardRow label={t("adm.email")}>{u.email}</DataCardRow>
+                <DataCardRow label={t("adm.role")}>{u.role}</DataCardRow>
+                <DataCardRow label={t("adm.created")}>
                   {formatDateTime(u.createdAt)}
                 </DataCardRow>
               </DataCard>
@@ -141,10 +143,11 @@ function Pagination({
   total: number;
   onPage: (p: number) => void;
 }) {
+  const t = useT();
   return (
     <div className="flex items-center justify-between">
       <p className="text-sm text-muted-foreground">
-        Page {page} of {totalPages} · {total} total
+        {t("page.page")} {page} {t("page.of")} {totalPages} · {total} {t("page.total")}
       </p>
       <div className="flex gap-2">
         <Button
@@ -153,7 +156,7 @@ function Pagination({
           disabled={page <= 1}
           onClick={() => onPage(Math.max(1, page - 1))}
         >
-          Previous
+          {t("page.previous")}
         </Button>
         <Button
           variant="outline"
@@ -161,7 +164,7 @@ function Pagination({
           disabled={page >= totalPages}
           onClick={() => onPage(page + 1)}
         >
-          Next
+          {t("page.next")}
         </Button>
       </div>
     </div>

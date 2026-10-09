@@ -16,6 +16,7 @@ import {
 } from "@/lib/public-tracking/progress";
 import { Package, MapPin, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
 import { cn } from "cn";
+import { useT } from "@/components/providers/i18n-provider";
 
 const POLL_MS = 30_000;
 
@@ -33,6 +34,7 @@ export function PublicTrackingPanel({
   initial: PublicTrackingView | null;
 }) {
   const router = useRouter();
+  const t = useT();
   const [view, setView] = useState<PublicTrackingView | null>(initial);
   const [lookup, setLookup] = useState("");
   const etagRef = useRef<string | null>(null);
@@ -71,11 +73,10 @@ export function PublicTrackingPanel({
     <div className="space-y-6">
       <div className="space-y-1">
         <p className="text-[10px] font-medium uppercase tracking-[0.33em] text-indigo-400">
-          Good things, on their way
+          {t("track.goodThings")}
         </p>
         <h1 className="text-3xl font-medium tracking-tight text-indigo-950 dark:text-slate-50">
-          Track a{" "}
-          <em className="font-serif not-italic text-brand">shipment</em>
+          {t("common.trackShipment")}
         </h1>
       </div>
 
@@ -88,7 +89,7 @@ export function PublicTrackingPanel({
         className="flex items-end gap-2"
       >
         <div className="flex-1 space-y-1.5">
-          <Label htmlFor="lookup">Tracking number</Label>
+          <Label htmlFor="lookup">{t("common.trackingNumber")}</Label>
           <Input
             id="lookup"
             value={lookup}
@@ -100,7 +101,7 @@ export function PublicTrackingPanel({
           type="submit"
           className="inline-flex min-h-10 items-center justify-center rounded-full bg-brand px-7 text-sm font-medium text-indigo-950 transition-colors hover:bg-brand-hover"
         >
-          Track
+          {t("common.track")}
         </button>
       </form>
 
@@ -110,16 +111,16 @@ export function PublicTrackingPanel({
 }
 
 function NotFound() {
+  const t = useT();
   return (
     <div className="rounded-lg border p-6 text-center">
-      <p className="text-muted-foreground">
-        We couldn&apos;t find a shipment with that tracking number.
-      </p>
+      <p className="text-muted-foreground">{t("track.notFound")}</p>
     </div>
   );
 }
 
 function TrackingDetails({ view }: { view: PublicTrackingView }) {
+  const t = useT();
   const special = specialStateForStatus(view.status);
   const inStepFlow = stepIndexForStatus(view.status) >= 0;
   const delivered = view.status === "DELIVERED";
@@ -154,27 +155,27 @@ function TrackingDetails({ view }: { view: PublicTrackingView }) {
         <div className="mt-3 flex flex-wrap gap-2">
           <CopyButton
             value={view.trackingNumber}
-            label="Copy number"
-            copiedLabel="Copied"
+            label={t("track.copyNumber")}
+            copiedLabel={t("copy.copied")}
             toastMessage="Tracking number copied."
             className="border-white/40 text-white hover:bg-white/10"
           />
           <CopyButton
             value={shareUrl}
-            label="Copy link"
-            copiedLabel="Link copied"
+            label={t("track.copyLink")}
+            copiedLabel={t("copy.linkCopied")}
             toastMessage="Tracking link copied."
             className="border-white/40 text-white hover:bg-white/10"
           />
         </div>
         {!special && !delivered && view.estimatedDeliveryAt ? (
           <p className="mt-2 text-sm opacity-80">
-            Estimated delivery · {formatFriendlyDate(view.estimatedDeliveryAt)}
+            {t("track.estDelivery")} · {formatFriendlyDate(view.estimatedDeliveryAt)}
           </p>
         ) : null}
         {delivered && view.deliveredAt ? (
           <p className="mt-2 text-sm opacity-80">
-            Delivered · {formatFriendlyDate(view.deliveredAt)}
+            {t("track.delivered")} · {formatFriendlyDate(view.deliveredAt)}
           </p>
         ) : null}
       </div>
@@ -194,7 +195,7 @@ function TrackingDetails({ view }: { view: PublicTrackingView }) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-xl border bg-white/60 p-4 ring-1 ring-foreground/10 dark:bg-slate-900/40">
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <MapPin className="size-3.5" aria-hidden /> From
+            <MapPin className="size-3.5" aria-hidden /> {t("track.from")}
           </p>
           <p className="mt-0.5 font-medium">
             {view.origin.city}, {view.origin.countryCode}
@@ -202,7 +203,7 @@ function TrackingDetails({ view }: { view: PublicTrackingView }) {
         </div>
         <div className="rounded-xl border bg-white/60 p-4 ring-1 ring-foreground/10 dark:bg-slate-900/40">
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <MapPin className="size-3.5" aria-hidden /> To
+            <MapPin className="size-3.5" aria-hidden /> {t("track.to")}
           </p>
           <p className="mt-0.5 font-medium">
             {view.destination.city}, {view.destination.countryCode}
@@ -213,10 +214,10 @@ function TrackingDetails({ view }: { view: PublicTrackingView }) {
       {/* Timeline */}
       <div className="rounded-xl border bg-white/60 p-5 ring-1 ring-foreground/10 dark:bg-slate-900/40">
         <h2 className="mb-4 flex items-center gap-1.5 text-sm font-medium">
-          <Clock className="size-4" aria-hidden /> Timeline
+          <Clock className="size-4" aria-hidden /> {t("track.timeline")}
         </h2>
         {view.events.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No updates yet.</p>
+          <p className="text-sm text-muted-foreground">{t("track.noUpdates")}</p>
         ) : (
           <ol className="relative space-y-5 before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-slate-200 dark:before:bg-slate-700">
             {view.events

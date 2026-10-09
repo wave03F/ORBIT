@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useT } from "@/components/providers/i18n-provider";
 
 /**
  * Tracking-number lookup form for the `/track` landing. Navigates to
@@ -13,6 +14,7 @@ import { Label } from "@/components/ui/label";
  */
 export function TrackLookup() {
   const router = useRouter();
+  const t = useT();
   const [value, setValue] = useState("");
 
   return (
@@ -25,15 +27,13 @@ export function TrackLookup() {
       </Link>
       <div className="space-y-2">
         <p className="text-[10px] font-medium uppercase tracking-[0.33em] text-indigo-400">
-          Good things, on their way
+          {t("track.goodThings")}
         </p>
         <h1 className="text-4xl font-medium tracking-tight text-indigo-950 dark:text-slate-50">
-          Track a{" "}
-          <em className="font-serif not-italic text-brand">shipment</em>
+          {t("common.trackShipment")}
         </h1>
         <p className="text-slate-500 dark:text-slate-400">
-          Enter your tracking number to see its status in real time. No account
-          needed.
+          {t("track.lookupHint")}
         </p>
       </div>
       <form
@@ -45,7 +45,7 @@ export function TrackLookup() {
         className="flex items-end gap-2"
       >
         <div className="flex-1 space-y-1.5">
-          <Label htmlFor="trackingNumber">Tracking number</Label>
+          <Label htmlFor="trackingNumber">{t("common.trackingNumber")}</Label>
           <Input
             id="trackingNumber"
             value={value}
@@ -58,7 +58,7 @@ export function TrackLookup() {
           type="submit"
           className="inline-flex min-h-10 items-center justify-center rounded-full bg-brand px-7 text-sm font-medium text-indigo-950 transition-colors hover:bg-brand-hover"
         >
-          Track
+          {t("common.track")}
         </button>
       </form>
     </div>

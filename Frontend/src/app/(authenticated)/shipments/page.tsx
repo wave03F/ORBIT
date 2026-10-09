@@ -28,6 +28,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useT } from "@/components/providers/i18n-provider";
 
 /**
  * Shared shipment list (design.md §4). Lives under `(authenticated)` so the
@@ -38,6 +39,7 @@ import {
 export default function ShipmentsListPage() {
   const { role } = useAuth();
   const isAdmin = role === "ADMIN";
+  const t = useT();
   const [status, setStatus] = useState("");
   const [serviceLevel, setServiceLevel] = useState("");
   const [customerId, setCustomerId] = useState("");
@@ -61,17 +63,17 @@ export default function ShipmentsListPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Shipments</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("nav.shipments")}</h1>
         {role === "CUSTOMER" ? (
           <Button asChild>
-            <Link href="/shipments/new">New shipment</Link>
+            <Link href="/shipments/new">{t("ship.newShipment")}</Link>
           </Button>
         ) : null}
       </div>
 
       <div className="flex flex-wrap gap-3">
         <select
-          aria-label="Filter by status"
+          aria-label={t("filter.byStatus")}
           className="h-9 rounded-lg border border-input bg-transparent px-2.5 text-sm"
           value={status}
           onChange={(e) => {
@@ -79,7 +81,7 @@ export default function ShipmentsListPage() {
             setPage(1);
           }}
         >
-          <option value="">All statuses</option>
+          <option value="">{t("ship.allStatuses")}</option>
           {SHIPMENT_STATUSES.map((s) => (
             <option key={s} value={s}>
               {statusLabel(s)}
@@ -87,7 +89,7 @@ export default function ShipmentsListPage() {
           ))}
         </select>
         <select
-          aria-label="Filter by service level"
+          aria-label={t("filter.byServiceLevel")}
           className="h-9 rounded-lg border border-input bg-transparent px-2.5 text-sm"
           value={serviceLevel}
           onChange={(e) => {
@@ -95,7 +97,7 @@ export default function ShipmentsListPage() {
             setPage(1);
           }}
         >
-          <option value="">All service levels</option>
+          <option value="">{t("ship.allServices")}</option>
           {SERVICE_LEVELS.map((s) => (
             <option key={s} value={s}>
               {s.replace(/_/g, " ")}
@@ -105,7 +107,7 @@ export default function ShipmentsListPage() {
         {isAdmin ? (
           <>
             <Input
-              aria-label="Filter by customer ID"
+              aria-label={t("filter.byCustomerId")}
               placeholder="Customer ID"
               className="h-9 w-56"
               value={customerId}
@@ -115,7 +117,7 @@ export default function ShipmentsListPage() {
               }}
             />
             <Input
-              aria-label="Filter by courier ID"
+              aria-label={t("filter.byCourierId")}
               placeholder="Courier ID"
               className="h-9 w-56"
               value={courierId}
@@ -131,17 +133,17 @@ export default function ShipmentsListPage() {
       {query.isLoading ? (
         <Skeleton className="h-64 w-full" />
       ) : query.isError ? (
-        <ErrorBanner error={query.error} title="Couldn't load shipments" />
+        <ErrorBanner error={query.error} title={t("err.loadShipments")} />
       ) : items.length === 0 ? (
         <EmptyState
-          title="No shipments yet"
+          title={t("empty.noShipments")}
           description={
             role === "CUSTOMER"
-              ? "Create your first shipment to start tracking it in real time."
+              ? t("empty.noShipmentsCustomer")
               : "No shipments match these filters."
           }
           actionHref={role === "CUSTOMER" ? "/shipments/new" : undefined}
-          actionLabel={role === "CUSTOMER" ? "New shipment" : undefined}
+          actionLabel={role === "CUSTOMER" ? t("ship.newShipment") : undefined}
         />
       ) : (
         <>
@@ -149,11 +151,11 @@ export default function ShipmentsListPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tracking</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Service</TableHead>
-                  <TableHead>Destination</TableHead>
-                  <TableHead>Created</TableHead>
+                  <TableHead>{t("ship.tracking")}</TableHead>
+                  <TableHead>{t("ship.status")}</TableHead>
+                  <TableHead>{t("ship.service")}</TableHead>
+                  <TableHead>{t("ship.destination")}</TableHead>
+                  <TableHead>{t("ship.created")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -193,13 +195,13 @@ export default function ShipmentsListPage() {
                   </Link>
                   <StatusBadge status={s.status} />
                 </div>
-                <DataCardRow label="Service">
+                <DataCardRow label={t("ship.service")}>
                   {s.serviceLevel.replace(/_/g, " ")}
                 </DataCardRow>
-                <DataCardRow label="Destination">
+                <DataCardRow label={t("ship.destination")}>
                   {s.delivery.city}, {s.delivery.countryCode}
                 </DataCardRow>
-                <DataCardRow label="Created">
+                <DataCardRow label={t("ship.created")}>
                   {formatDateTime(s.createdAt)}
                 </DataCardRow>
               </DataCard>
@@ -209,8 +211,8 @@ export default function ShipmentsListPage() {
           {pagination ? (
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
-                Page {pagination.page} of {pagination.totalPages} ·{" "}
-                {pagination.total} total
+                {t("page.page")} {pagination.page} {t("page.of")} {pagination.totalPages} ·{" "}
+                {pagination.total} {t("page.total")}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -219,7 +221,7 @@ export default function ShipmentsListPage() {
                   disabled={pagination.page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
-                  Previous
+                  {t("page.previous")}
                 </Button>
                 <Button
                   variant="outline"
@@ -227,7 +229,7 @@ export default function ShipmentsListPage() {
                   disabled={pagination.page >= pagination.totalPages}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Next
+                  {t("page.next")}
                 </Button>
               </div>
             </div>

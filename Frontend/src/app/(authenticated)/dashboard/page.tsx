@@ -4,47 +4,50 @@ import Link from "next/link";
 import type { Route } from "next";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useAnalyticsOverview } from "@/hooks/queries/use-admin";
+import { useT } from "@/components/providers/i18n-provider";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
+type TKey = Parameters<ReturnType<typeof useT>>[0];
 interface QuickLink {
   href: string;
-  title: string;
-  desc: string;
+  titleKey: TKey;
+  descKey: TKey;
 }
 
 const LINKS: Record<string, QuickLink[]> = {
   CUSTOMER: [
-    { href: "/shipments/new", title: "New shipment", desc: "Create and send a parcel." },
-    { href: "/shipments", title: "My shipments", desc: "Track and manage your shipments." },
-    { href: "/profile", title: "Company profile", desc: "Update your company details." },
+    { href: "/shipments/new", titleKey: "dash.ql.newShipment", descKey: "dash.ql.newShipmentDesc" },
+    { href: "/shipments", titleKey: "dash.ql.myShipments", descKey: "dash.ql.myShipmentsDesc" },
+    { href: "/profile", titleKey: "nav.companyProfile", descKey: "dash.ql.companyProfileDesc" },
   ],
   COURIER: [
-    { href: "/assignments", title: "My assignments", desc: "View and update your deliveries." },
-    { href: "/scan", title: "Scan QR", desc: "Resolve a parcel by its QR code." },
-    { href: "/profile", title: "Profile", desc: "Set availability and vehicle info." },
+    { href: "/assignments", titleKey: "dash.ql.myAssignments", descKey: "dash.ql.myAssignmentsDesc" },
+    { href: "/scan", titleKey: "nav.scan", descKey: "dash.ql.scanDesc" },
+    { href: "/profile", titleKey: "nav.profile", descKey: "dash.ql.profileDesc" },
   ],
   ADMIN: [
-    { href: "/shipments", title: "Shipments", desc: "Oversee and assign all shipments." },
-    { href: "/users", title: "Users", desc: "Manage accounts and status." },
-    { href: "/customers", title: "Customers", desc: "Create and manage customers." },
-    { href: "/couriers", title: "Couriers", desc: "Create and manage couriers." },
-    { href: "/analytics", title: "Analytics", desc: "Delivery performance metrics." },
-    { href: "/audit-logs", title: "Audit logs", desc: "Review system activity." },
+    { href: "/shipments", titleKey: "nav.shipments", descKey: "dash.ql.shipmentsDesc" },
+    { href: "/users", titleKey: "nav.users", descKey: "dash.ql.usersDesc" },
+    { href: "/customers", titleKey: "nav.customers", descKey: "dash.ql.customersDesc" },
+    { href: "/couriers", titleKey: "nav.couriers", descKey: "dash.ql.couriersDesc" },
+    { href: "/analytics", titleKey: "nav.analytics", descKey: "dash.ql.analyticsDesc" },
+    { href: "/audit-logs", titleKey: "nav.auditLogs", descKey: "dash.ql.auditDesc" },
   ],
 };
 
 export default function DashboardPage() {
-  const { role, principal } = useAuth();
+  const { role } = useAuth();
+  const t = useT();
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <div>
         <p className="text-[10px] font-medium uppercase tracking-[0.33em] text-indigo-400">
-          Welcome back
+          {t("dash.welcome")}
         </p>
         <h1 className="text-3xl font-medium tracking-tight text-indigo-950 dark:text-slate-50">
-          Dashboard
+          {t("dash.title")}
         </h1>
       </div>
 
@@ -52,7 +55,7 @@ export default function DashboardPage() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-muted-foreground">
-          Quick actions
+          {t("dash.quickActions")}
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {(role ? LINKS[role] : []).map((link) => (
@@ -60,10 +63,10 @@ export default function DashboardPage() {
               <Card className="h-full transition-shadow hover:shadow-md hover:shadow-indigo-950/5">
                 <CardContent className="pt-6">
                   <p className="font-medium text-indigo-950 dark:text-slate-50">
-                    {link.title}
+                    {t(link.titleKey)}
                   </p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {link.desc}
+                    {t(link.descKey)}
                   </p>
                 </CardContent>
               </Card>
@@ -71,18 +74,13 @@ export default function DashboardPage() {
           ))}
         </div>
       </section>
-
-      {principal ? (
-        <p className="text-xs text-muted-foreground">
-          Signed in as {role?.toLowerCase()}.
-        </p>
-      ) : null}
     </div>
   );
 }
 
 /** Admin-only snapshot of delivery metrics from the analytics overview. */
 function AdminOverview() {
+  const t = useT();
   const overview = useAnalyticsOverview({});
 
   if (overview.isLoading) {
@@ -98,7 +96,7 @@ function AdminOverview() {
   return (
     <section className="space-y-3">
       <h2 className="text-sm font-medium text-muted-foreground">
-        Last 30 days
+        {t("dash.last30")}
       </h2>
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {entries.slice(0, 8).map(([key, value]) => (

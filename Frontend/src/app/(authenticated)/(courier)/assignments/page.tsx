@@ -23,10 +23,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useT } from "@/components/providers/i18n-provider";
 
 export default function CourierAssignmentsPage() {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
+  const t = useT();
 
   const query = useCourierAssignments({
     status: status || undefined,
@@ -41,10 +43,10 @@ export default function CourierAssignmentsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">My assignments</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("nav.assignments")}</h1>
 
       <select
-        aria-label="Filter by status"
+        aria-label={t("filter.byStatus")}
         className="h-9 w-56 rounded-lg border border-input bg-transparent px-2.5 text-sm"
         value={status}
         onChange={(e) => {
@@ -52,7 +54,7 @@ export default function CourierAssignmentsPage() {
           setPage(1);
         }}
       >
-        <option value="">All statuses</option>
+        <option value="">{t("ship.allStatuses")}</option>
         {SHIPMENT_STATUSES.map((s) => (
           <option key={s} value={s}>
             {statusLabel(s)}
@@ -63,11 +65,11 @@ export default function CourierAssignmentsPage() {
       {query.isLoading ? (
         <Skeleton className="h-64 w-full" />
       ) : query.isError ? (
-        <ErrorBanner error={query.error} title="Couldn't load assignments" />
+        <ErrorBanner error={query.error} title={t("err.loadAssignments")} />
       ) : items.length === 0 ? (
         <EmptyState
-          title="No assignments"
-          description="You have no deliveries matching this filter right now."
+          title={t("empty.noAssignments")}
+          description={t("empty.noAssignmentsDesc")}
         />
       ) : (
         <>
@@ -75,10 +77,10 @@ export default function CourierAssignmentsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tracking</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Destination</TableHead>
-                  <TableHead>Updated</TableHead>
+                  <TableHead>{t("ship.tracking")}</TableHead>
+                  <TableHead>{t("ship.status")}</TableHead>
+                  <TableHead>{t("ship.destination")}</TableHead>
+                  <TableHead>{t("ship.lastUpdated")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -117,10 +119,10 @@ export default function CourierAssignmentsPage() {
                   </Link>
                   <StatusBadge status={s.status} />
                 </div>
-                <DataCardRow label="Destination">
+                <DataCardRow label={t("ship.destination")}>
                   {s.delivery.city}, {s.delivery.countryCode}
                 </DataCardRow>
-                <DataCardRow label="Updated">
+                <DataCardRow label={t("ship.lastUpdated")}>
                   {formatDateTime(s.updatedAt)}
                 </DataCardRow>
               </DataCard>
@@ -130,8 +132,8 @@ export default function CourierAssignmentsPage() {
           {pagination ? (
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
-                Page {pagination.page} of {pagination.totalPages} ·{" "}
-                {pagination.total} total
+                {t("page.page")} {pagination.page} {t("page.of")} {pagination.totalPages} ·{" "}
+                {pagination.total} {t("page.total")}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -140,7 +142,7 @@ export default function CourierAssignmentsPage() {
                   disabled={pagination.page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
-                  Previous
+                  {t("page.previous")}
                 </Button>
                 <Button
                   variant="outline"
@@ -148,7 +150,7 @@ export default function CourierAssignmentsPage() {
                   disabled={pagination.page >= pagination.totalPages}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Next
+                  {t("page.next")}
                 </Button>
               </div>
             </div>

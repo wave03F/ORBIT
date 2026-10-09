@@ -20,11 +20,13 @@ import { Label } from "@/components/ui/label";
 import { AddressFields } from "@/components/shipments/address-fields";
 import { PackageFields } from "@/components/shipments/package-fields";
 import { ErrorBanner } from "@/components/feedback/error-banner";
+import { useT } from "@/components/providers/i18n-provider";
 
 export default function NewShipmentPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<unknown>(null);
+  const t = useT();
 
   const form = useForm<ShipmentCreateRequest>({
     resolver: zodResolver(shipmentCreateRequestSchema),
@@ -66,10 +68,10 @@ export default function NewShipmentPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">New shipment</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("sc.title")}</h1>
       <form onSubmit={onSubmit} noValidate className="space-y-6">
         <div className="space-y-1.5">
-          <Label htmlFor="serviceLevel">Service level</Label>
+          <Label htmlFor="serviceLevel">{t("sc.serviceLevel")}</Label>
           <select
             id="serviceLevel"
             className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
@@ -105,14 +107,14 @@ export default function NewShipmentPage() {
 
         <div className="flex gap-3">
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Creating…" : "Create shipment"}
+            {form.formState.isSubmitting ? t("sc.creating") : t("sc.createShipment")}
           </Button>
           <Button
             type="button"
             variant="outline"
             onClick={() => router.push("/shipments")}
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
         </div>
       </form>

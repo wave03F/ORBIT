@@ -29,11 +29,13 @@ import {
 import { FormField } from "@/components/forms/form-field";
 import { ErrorBanner } from "@/components/feedback/error-banner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useT } from "@/components/providers/i18n-provider";
 
 export default function AccountPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { logout, logoutEverywhere } = useAuth();
+  const t = useT();
 
   const meQuery = useQuery({
     queryKey: userKeys.me(),
@@ -42,12 +44,12 @@ export default function AccountPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Account</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("acct.title")}</h1>
 
       {meQuery.isLoading ? (
         <Skeleton className="h-48 w-full" />
       ) : meQuery.isError ? (
-        <ErrorBanner error={meQuery.error} title="Couldn't load your profile" />
+        <ErrorBanner error={meQuery.error} title={t("acct.couldntLoad")} />
       ) : meQuery.data ? (
         <ProfileCard
           user={meQuery.data}
@@ -81,15 +83,14 @@ function SecurityCard({
   onSignOutEverywhere: () => Promise<void>;
 }) {
   const [pending, setPending] = useState(false);
+  const t = useT();
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>Security</h2>
+          <h2>{t("acct.security")}</h2>
         </CardTitle>
-        <CardDescription>
-          Sign out of every device where you&apos;re currently logged in.
-        </CardDescription>
+        <CardDescription>{t("acct.securityDesc")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Button
@@ -104,7 +105,7 @@ function SecurityCard({
             }
           }}
         >
-          {pending ? "Signing out…" : "Sign out everywhere"}
+          {pending ? t("common.saving") : t("acct.signOutEverywhere")}
         </Button>
       </CardContent>
     </Card>
@@ -120,6 +121,7 @@ function ProfileCard({
 }) {
   const [serverError, setServerError] = useState<unknown>(null);
   const [saved, setSaved] = useState(false);
+  const t = useT();
   const form = useForm<UserProfileUpdate>({
     resolver: zodResolver(userProfileUpdateSchema),
     defaultValues: {
@@ -151,7 +153,7 @@ function ProfileCard({
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>Profile</h2>
+          <h2>{t("acct.profile")}</h2>
         </CardTitle>
         <CardDescription>{user.email}</CardDescription>
       </CardHeader>
@@ -159,18 +161,18 @@ function ProfileCard({
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
-              label="First name"
+              label={t("acct.firstName")}
               registration={form.register("firstName")}
               error={form.formState.errors.firstName}
             />
             <FormField
-              label="Last name"
+              label={t("acct.lastName")}
               registration={form.register("lastName")}
               error={form.formState.errors.lastName}
             />
           </div>
           <FormField
-            label="Phone"
+            label={t("acct.phone")}
             type="tel"
             registration={form.register("phone")}
             error={form.formState.errors.phone}
@@ -178,11 +180,11 @@ function ProfileCard({
           {serverError ? <ErrorBanner error={serverError} /> : null}
           {saved ? (
             <p role="status" className="text-sm text-primary">
-              Profile updated.
+              {t("acct.profileUpdated")}
             </p>
           ) : null}
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Saving…" : "Save changes"}
+            {form.formState.isSubmitting ? t("common.saving") : t("common.save")}
           </Button>
         </form>
       </CardContent>
@@ -192,6 +194,7 @@ function ProfileCard({
 
 function PasswordCard({ onChanged }: { onChanged: () => void }) {
   const [serverError, setServerError] = useState<unknown>(null);
+  const t = useT();
   const form = useForm<PasswordChangeRequest>({
     resolver: zodResolver(passwordChangeRequestSchema),
     defaultValues: { currentPassword: "", newPassword: "" },
@@ -216,32 +219,30 @@ function PasswordCard({ onChanged }: { onChanged: () => void }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>Change password</h2>
+          <h2>{t("acct.changePassword")}</h2>
         </CardTitle>
-        <CardDescription>
-          You&apos;ll be signed out after changing your password.
-        </CardDescription>
+        <CardDescription>{t("acct.changePasswordDesc")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <FormField
-            label="Current password"
+            label={t("acct.currentPassword")}
             type="password"
             autoComplete="current-password"
             registration={form.register("currentPassword")}
             error={form.formState.errors.currentPassword}
           />
           <FormField
-            label="New password"
+            label={t("acct.newPassword")}
             type="password"
             autoComplete="new-password"
-            hint="At least 8 characters with upper, lower, a digit, and a symbol."
+            hint={t("reg.passwordHint")}
             registration={form.register("newPassword")}
             error={form.formState.errors.newPassword}
           />
           {serverError ? <ErrorBanner error={serverError} /> : null}
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Updating…" : "Change password"}
+            {form.formState.isSubmitting ? t("acct.updating") : t("acct.changePassword")}
           </Button>
         </form>
       </CardContent>

@@ -20,9 +20,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useT } from "@/components/providers/i18n-provider";
 
 export default function AdminCustomersPage() {
   const [page, setPage] = useState(1);
+  const t = useT();
   const query = useAdminCustomers({ page, limit: 20 });
   const items = query.data?.data ?? [];
   const pagination = query.data?.pagination ?? null;
@@ -30,26 +32,26 @@ export default function AdminCustomersPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Customers</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("nav.customers")}</h1>
         <Button asChild>
-          <Link href="/customers/new">New customer</Link>
+          <Link href="/customers/new">{t("adm.newCustomer")}</Link>
         </Button>
       </div>
 
       {query.isLoading ? (
         <Skeleton className="h-64 w-full" />
       ) : query.isError ? (
-        <ErrorBanner error={query.error} title="Couldn't load customers" />
+        <ErrorBanner error={query.error} title={t("err.loadCustomers")} />
       ) : (
         <>
           <div className="hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Company</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Created</TableHead>
+                  <TableHead>{t("adm.name")}</TableHead>
+                  <TableHead>{t("adm.company")}</TableHead>
+                  <TableHead>{t("adm.email")}</TableHead>
+                  <TableHead>{t("adm.created")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -82,11 +84,11 @@ export default function AdminCustomersPage() {
                   {c.user.firstName} {c.user.lastName}
                 </Link>
                 <div className="mt-2">
-                  <DataCardRow label="Company">
+                  <DataCardRow label={t("adm.company")}>
                     {c.companyName ?? "—"}
                   </DataCardRow>
-                  <DataCardRow label="Email">{c.user.email}</DataCardRow>
-                  <DataCardRow label="Created">
+                  <DataCardRow label={t("adm.email")}>{c.user.email}</DataCardRow>
+                  <DataCardRow label={t("adm.created")}>
                     {formatDateTime(c.createdAt)}
                   </DataCardRow>
                 </div>
@@ -97,8 +99,8 @@ export default function AdminCustomersPage() {
           {pagination ? (
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
-                Page {pagination.page} of {pagination.totalPages} ·{" "}
-                {pagination.total} total
+                {t("page.page")} {pagination.page} {t("page.of")} {pagination.totalPages} ·{" "}
+                {pagination.total} {t("page.total")}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -107,7 +109,7 @@ export default function AdminCustomersPage() {
                   disabled={pagination.page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
-                  Previous
+                  {t("page.previous")}
                 </Button>
                 <Button
                   variant="outline"
@@ -115,7 +117,7 @@ export default function AdminCustomersPage() {
                   disabled={pagination.page >= pagination.totalPages}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Next
+                  {t("page.next")}
                 </Button>
               </div>
             </div>
